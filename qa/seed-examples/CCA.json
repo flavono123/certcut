@@ -1,0 +1,389 @@
+{
+  "exam": "CCA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "CCA-001",
+      "domain": "Architecture",
+      "subtopic": "Cilium Architecture",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Agent=DaemonSet, Operator=Deployment roles correctly described. All distractors plausibly swap roles. Clean terminology reversal style. Scores: accuracy=5, distractors=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "Which statement correctly describes the division of responsibilities between Cilium components?",
+      "options": [
+        "The Cilium agent runs as a single replica per cluster and manages eBPF programs, while the operator runs on every node to handle IPAM allocation.",
+        "The Cilium agent runs on every node and manages eBPF programs in the kernel, while the Cilium operator handles cluster-wide tasks such as IPAM coordination and CRD management.",
+        "The Cilium operator runs on every node and loads eBPF programs, while the Cilium agent is a centralized controller that synchronizes network policies.",
+        "The Cilium agent and operator are interchangeable processes that both load eBPF programs and manage cluster-wide resources."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This reverses the deployment model: the agent is a DaemonSet (every node), not a single replica. The operator does not run on every node.",
+        "Correct. The Cilium agent is deployed as a DaemonSet on each node, responsible for managing eBPF programs, enforcing network policies, and handling local networking. The operator is a Deployment (typically one or two replicas) that handles cluster-scoped operations like IPAM coordination, CiliumIdentity garbage collection, and CRD lifecycle.",
+        "Incorrect. This swaps the roles completely. The operator does not load eBPF programs, and the agent is not a centralized controller.",
+        "Incorrect. The agent and operator have distinct, non-interchangeable responsibilities. Only the agent loads eBPF programs; only the operator performs cluster-wide coordination."
+      ],
+      "overall_explanation": "Understanding the agent vs operator split is fundamental to CCA. The agent (DaemonSet) handles per-node eBPF dataplane operations, while the operator (Deployment) handles cluster-wide control plane tasks. A common misconception is confusing which component does what, especially for IPAM and policy management.",
+      "references": [
+        "https://docs.cilium.io/en/stable/overview/component-overview/",
+        "https://docs.cilium.io/en/stable/overview/intro/"
+      ],
+      "misconceptionTargeted": "Cilium agent와 operator 역할 혼동"
+    },
+    {
+      "id": "CCA-002",
+      "domain": "Architecture",
+      "subtopic": "Datapath Models",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Excellent scenario framing (Calico migration). eBPF vs iptables distinction is technically precise. Distractor C (nftables) is creative and plausible for someone conflating netfilter technologies. Scores: accuracy=5, distractors=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "A team is migrating from a Calico CNI to Cilium in a production Kubernetes cluster. During the architecture review, a colleague states that Cilium uses iptables chains for packet forwarding just like Calico, and therefore the migration should be seamless at the datapath level. Which response best corrects this misconception?",
+      "options": [
+        "That is correct. Cilium uses iptables rules for its core datapath but adds an optional eBPF acceleration layer on top.",
+        "Cilium's core datapath is built on eBPF programs attached to network interfaces, replacing iptables for packet processing. The migration requires validating that the kernel supports eBPF and that existing iptables-dependent integrations are accounted for.",
+        "Cilium uses nftables instead of iptables, so the migration only requires switching the netfilter backend.",
+        "Cilium replaces iptables with userspace proxy processing for all packet forwarding, which may introduce latency."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Cilium does not use iptables as its core datapath. eBPF is the primary packet processing mechanism, not an optional layer.",
+        "Correct. Cilium fundamentally replaces iptables-based packet processing with eBPF programs loaded into the Linux kernel. This enables more efficient packet forwarding, identity-based security, and L7 visibility without iptables overhead. Migration from an iptables-based CNI like Calico requires kernel version validation (eBPF support) and reviewing any iptables-dependent components.",
+        "Incorrect. Cilium does not use nftables. Its datapath is based on eBPF, which is a distinct technology from the netfilter framework entirely.",
+        "Incorrect. Cilium processes packets in kernel space via eBPF, not userspace. eBPF-based processing is faster than userspace proxying."
+      ],
+      "overall_explanation": "One of the most common CCA misconceptions is assuming Cilium is iptables-based like traditional CNIs. Cilium's key differentiator is its eBPF-based datapath, which processes packets directly in the Linux kernel without relying on iptables chains. This is especially relevant when migrating from iptables-based CNIs like Calico.",
+      "references": [
+        "https://docs.cilium.io/en/stable/overview/intro/",
+        "https://docs.cilium.io/en/stable/network/ebpf/intro/"
+      ],
+      "misconceptionTargeted": "Cilium이 iptables 기반"
+    },
+    {
+      "id": "CCA-003",
+      "domain": "Network Policy",
+      "subtopic": "Kubernetes vs Cilium Network Policies",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Revised: added 'Assume DNS egress to kube-dns is already permitted by an existing policy.' to question stem. This eliminates the ambiguity about DNS egress companion rule. Scores: accuracy=5, distractors=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "You need to create a network policy that allows pods with the label app=frontend in the 'web' namespace to make HTTPS egress connections only to api.example.com on port 443. Assume DNS egress to kube-dns is already permitted by an existing policy. Which policy correctly implements this requirement?",
+      "options": [
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: frontend-egress\n  namespace: web\nspec:\n  endpointSelector:\n    matchLabels:\n      app: frontend\n  egress:\n    - toFQDNs:\n        - matchName: api.example.com\n      toPorts:\n        - ports:\n            - port: \"443\"\n              protocol: TCP",
+        "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: frontend-egress\n  namespace: web\nspec:\n  podSelector:\n    matchLabels:\n      app: frontend\n  egress:\n    - toFQDNs:\n        - matchName: api.example.com\n      ports:\n        - port: 443\n          protocol: TCP",
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: frontend-egress\n  namespace: web\nspec:\n  nodeSelector:\n    matchLabels:\n      app: frontend\n  ingress:\n    - toFQDNs:\n        - matchName: api.example.com\n      toPorts:\n        - ports:\n            - port: \"443\"\n              protocol: TCP",
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: frontend-egress\n  namespace: web\nspec:\n  endpointSelector:\n    matchLabels:\n      app: frontend\n  egress:\n    - toEndpoints:\n        - matchLabels:\n            host: api.example.com\n      toPorts:\n        - ports:\n            - port: \"443\"\n              protocol: TCP"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This CiliumNetworkPolicy correctly uses endpointSelector to match frontend pods, toFQDNs for DNS-based egress filtering to api.example.com, and toPorts to restrict to port 443/TCP. The apiVersion cilium.io/v2 and FQDN-based egress are Cilium-specific features not available in standard Kubernetes NetworkPolicy.",
+        "Incorrect. The standard Kubernetes NetworkPolicy (networking.k8s.io/v1) does not support toFQDNs. FQDN-based egress filtering requires CiliumNetworkPolicy. This manifest would fail validation.",
+        "Incorrect. This uses nodeSelector instead of endpointSelector (selects nodes, not pods), and specifies ingress instead of egress. The requirement is for egress traffic from frontend pods.",
+        "Incorrect. toEndpoints with matchLabels is for selecting Cilium-managed endpoints by their labels, not for FQDN-based filtering. To filter by domain name, toFQDNs must be used."
+      ],
+      "overall_explanation": "FQDN-based egress filtering is a key CiliumNetworkPolicy capability that standard Kubernetes NetworkPolicy lacks. Common mistakes include: (1) using K8s NetworkPolicy API for Cilium-specific features, (2) confusing endpointSelector with nodeSelector, (3) mixing up ingress/egress direction, and (4) using toEndpoints when toFQDNs is needed for domain-based filtering.",
+      "references": [],
+      "misconceptionTargeted": "Kubernetes NetworkPolicy와 CiliumNetworkPolicy가 동일"
+    },
+    {
+      "id": "CCA-004",
+      "domain": "Network Policy",
+      "subtopic": "Identity-based Network Security Model",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically correct: no policy = allow-all, following K8s semantics. acceptableAnswers cover reasonable variations. Good misconception targeting. Style note: declared as scenario_based_style but reads more like a direct knowledge recall; acceptable for fill_blank at foundational level. Scores: accuracy=5, distractors=N/A, style=3, difficulty=5, ambiguity=4.",
+      "question": "In Cilium's security model, when no NetworkPolicy or CiliumNetworkPolicy is applied to a set of pods, the default behavior for traffic to and from those pods is ________.",
+      "answer": "allow-all",
+      "acceptableAnswers": ["allow-all", "allow all", "all traffic is allowed", "default allow"],
+      "explanation": "When no network policy selects a pod, Cilium (following Kubernetes semantics) defaults to allowing all ingress and egress traffic. This is a critical misconception: many assume traffic is blocked by default. To enforce a deny-all baseline, you must explicitly create a default-deny policy using an empty endpointSelector ({}) with no ingress or egress rules. Without this explicit step, all communication between pods is permitted.",
+      "references": [
+        "https://docs.cilium.io/en/stable/security/policy/language/#default-security-policy",
+        "https://docs.cilium.io/en/stable/security/policy/"
+      ],
+      "misconceptionTargeted": "default deny를 설정 안 해도 트래픽이 차단됨"
+    },
+    {
+      "id": "CCA-005",
+      "domain": "Service Mesh",
+      "subtopic": "Sidecar-based vs Sidecarless Architectures",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Per-node Envoy for L7 confirmed by official docs. Option D is an excellent distractor targeting the 'sidecarless = zero proxy' misconception. Option B correctly notes Envoy exists but wrongly claims equivalent overhead. Scores: accuracy=5, distractors=5, style=4, difficulty=4, ambiguity=5.",
+      "question": "What is a key architectural advantage of Cilium's sidecarless service mesh approach compared to traditional sidecar-based service meshes?",
+      "options": [
+        "It requires a sidecar proxy in every pod but uses eBPF to accelerate the proxy's packet processing.",
+        "It processes L7 traffic entirely in userspace daemons deployed as DaemonSets, eliminating per-pod sidecars but adding per-node proxy overhead equivalent to sidecars.",
+        "It leverages eBPF programs in the kernel to handle networking functions like traffic management, observability, and encryption without injecting sidecar containers into application pods, reducing resource overhead and operational complexity.",
+        "It eliminates all proxy components entirely by handling L3-L7 processing exclusively in eBPF, with no userspace components involved for any traffic."
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. Cilium's sidecarless model specifically avoids injecting sidecar proxies into pods. The eBPF datapath replaces the need for per-pod sidecars.",
+        "Incorrect. While Cilium does use an Envoy proxy per node for L7 processing, the key advantage is that eBPF handles most networking at the kernel level, significantly reducing overhead compared to per-pod sidecars. The overhead is not equivalent.",
+        "Correct. Cilium's sidecarless service mesh uses eBPF to perform networking, security, and observability functions at the kernel level. This eliminates the need for sidecar containers in every pod, reducing memory/CPU overhead, startup latency, and operational complexity of managing sidecar injection and lifecycle.",
+        "Incorrect. While eBPF handles L3/L4 processing, Cilium still uses a per-node Envoy proxy for advanced L7 processing (HTTP routing, gRPC load balancing, etc.). The claim of zero userspace components is inaccurate."
+      ],
+      "overall_explanation": "Cilium's sidecarless service mesh is a major differentiator. eBPF handles most networking at the kernel level, and a shared per-node Envoy instance handles L7 when needed. This contrasts with traditional meshes (like Istio's sidecar model) where every pod gets its own proxy container. Understanding this architecture is core to the Service Mesh domain.",
+      "references": [
+        "https://docs.cilium.io/en/stable/network/servicemesh/",
+        "https://docs.cilium.io/en/stable/overview/intro/"
+      ],
+      "misconceptionTargeted": "Sidecarless means zero proxy components"
+    },
+    {
+      "id": "CCA-006",
+      "domain": "eBPF",
+      "subtopic": "eBPF-based vs IPtables-based Platforms",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Revised: reworded to 'eBPF programs store lookup data in kernel-space data structures called BPF ________' with answer 'maps'. Eliminates ambiguity about specific map types. Scores: accuracy=5, distractors=N/A, style=4, difficulty=4, ambiguity=5.",
+      "question": "eBPF programs store lookup data in kernel-space data structures called BPF ________",
+      "answer": "maps",
+      "acceptableAnswers": ["maps", "Maps", "map", "Map", "BPF maps", "BPF map"],
+      "explanation": "iptables processes packets by traversing rules linearly (O(n) complexity), which degrades as rules grow (e.g., thousands of Services or NetworkPolicies). eBPF programs use BPF maps (hash maps, LPM tries, etc.) for O(1) or O(log n) lookups, maintaining consistent performance regardless of the number of policies or services. This is a fundamental reason Cilium chose eBPF over iptables.",
+      "references": [],
+      "misconceptionTargeted": "Cilium이 iptables 기반"
+    },
+    {
+      "id": "CCA-007",
+      "domain": "Cluster Mesh",
+      "subtopic": "Service Discovery and Load Balancing Across Clusters",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Cluster Mesh service merging by name+namespace is correct. Distractors are well-crafted: option A is a real alternative but not Cilium-native, option C confuses policy with routing, option D is factually wrong. Good scenario framing. Scores: accuracy=5, distractors=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "Your organization runs two Kubernetes clusters in different regions. Both clusters have a 'payment-service' with identical functionality. You need pods in Cluster A to discover and load-balance traffic to payment-service instances in both Cluster A and Cluster B for high availability. Which Cilium feature and configuration approach addresses this requirement?",
+      "options": [
+        "Deploy an external load balancer between clusters and configure each cluster's payment-service to register with it via ExternalDNS.",
+        "Enable Cilium Cluster Mesh between both clusters, ensuring the payment-service Kubernetes Service has the same name and namespace in both clusters. Cilium will automatically provide cross-cluster service discovery and load balancing.",
+        "Create a CiliumNetworkPolicy in Cluster A that routes egress traffic for payment-service to Cluster B's pod IP ranges using CIDR-based rules.",
+        "Install a separate service mesh with multi-cluster federation support, as Cilium cannot provide cross-cluster service discovery natively."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While an external load balancer can achieve multi-cluster routing, this is not a Cilium-specific solution and does not leverage Cilium Cluster Mesh capabilities, adding unnecessary infrastructure complexity.",
+        "Correct. Cilium Cluster Mesh enables transparent multi-cluster connectivity. When enabled, Services with the same name and namespace across clusters are automatically merged, and Cilium load-balances traffic across pods in all connected clusters. This requires configuring Cluster Mesh on both clusters and establishing connectivity between them.",
+        "Incorrect. CIDR-based network policies control access but do not provide service discovery or load balancing. Pod IPs are ephemeral, making static CIDR rules impractical for cross-cluster service routing.",
+        "Incorrect. Cilium Cluster Mesh natively provides cross-cluster service discovery and load balancing without requiring a separate service mesh installation."
+      ],
+      "overall_explanation": "Cilium Cluster Mesh is the native solution for multi-cluster connectivity. It provides cross-cluster service discovery by merging Kubernetes Services with the same name and namespace across clusters, and transparently load-balances traffic to backends in all connected clusters. This is a key CCA topic under the Cluster Mesh domain.",
+      "references": [
+        "https://docs.cilium.io/en/stable/network/clustermesh/",
+        "https://docs.cilium.io/en/stable/network/clustermesh/services/"
+      ],
+      "misconceptionTargeted": "Cilium cannot natively handle multi-cluster service discovery"
+    },
+    {
+      "id": "CCA-008",
+      "domain": "Network Observability",
+      "subtopic": "Hubble CLI and Network Flow Monitoring",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Complete rewrite from failed fill_blank. New MCQ about Hubble CLI observe command. All distractors are plausible CLI commands from related tools. Scores: accuracy=5, distractors=5, style=4, difficulty=4, ambiguity=5.",
+      "question": "A platform engineer wants to view real-time network flows in a Cilium-managed cluster using the Hubble CLI. Which command shows real-time network flows?",
+      "options": [
+        "hubble observe",
+        "hubble flows --watch",
+        "cilium monitor --type flow",
+        "kubectl logs -l k8s-app=hubble"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. `hubble observe` is the primary Hubble CLI command for viewing real-time network flows. It connects to the Hubble Relay and streams flow events, showing source/destination identities, ports, protocols, verdicts (FORWARDED/DROPPED), and L7 information when available. It supports filtering by namespace, pod, protocol, verdict, and more.",
+        "Incorrect. `hubble flows --watch` is not a valid Hubble CLI command. The correct subcommand is `hubble observe`, not `hubble flows`. There is no `flows` subcommand in the Hubble CLI.",
+        "Incorrect. `cilium monitor --type flow` uses the Cilium agent's built-in monitor, not Hubble. While it can show flow events, it operates at the node level and lacks Hubble's cluster-wide aggregation, relay architecture, and rich filtering capabilities. Hubble is the recommended observability layer.",
+        "Incorrect. Viewing Hubble pod logs with kubectl would show Hubble's own operational logs, not the network flow data it collects. Network flows are accessed through the Hubble CLI or Hubble UI, not through container logs."
+      ],
+      "overall_explanation": "Hubble is Cilium's observability layer, and `hubble observe` is its primary CLI command for real-time flow monitoring. It provides cluster-wide visibility into network flows via Hubble Relay. Common misconceptions include confusing `cilium monitor` (node-level, agent-native) with `hubble observe` (cluster-wide, relay-based), and thinking Hubble data is available through kubectl logs.",
+      "references": [
+        "https://docs.cilium.io/en/stable/observability/hubble/hubble-cli/",
+        "https://docs.cilium.io/en/stable/observability/hubble/"
+      ],
+      "misconceptionTargeted": "Hubble CLI commands confusion (observe vs monitor vs logs)"
+    },
+    {
+      "id": "CCA-009",
+      "domain": "Installation and Configuration",
+      "subtopic": "Using Cilium CLI to Install, Run Connectivity Tests, and Monitor Status",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Technically accurate. kubeProxyReplacement=true with k8sServiceHost/k8sServicePort is the correct Helm configuration. The requirement to manually remove kube-proxy is correctly stated. Option B omits the critical API server connectivity parameters. Option C uses fabricated values (datapath.mode=nftables) and incorrectly suggests node restarts. Option D uses entirely fabricated Helm values and incorrectly claims Services need recreation. The two-part structure (Helm values + post-install action) makes this genuinely advanced. No ambiguity."
+      },
+      "question": "A platform engineer is deploying Cilium via Helm into a production cluster that already runs kube-proxy. The team wants Cilium to fully replace kube-proxy for Service handling using eBPF. After installing Cilium with the appropriate Helm values, the engineer runs `cilium status` and notices that kube-proxy replacement is not active. Which Helm values configuration correctly enables full kube-proxy replacement, and what additional cluster-level action is required?",
+      "options": [
+        "helm install cilium cilium/cilium --namespace kube-system \\\n  --set kubeProxyReplacement=true \\\n  --set k8sServiceHost=<API_SERVER_IP> \\\n  --set k8sServicePort=<API_SERVER_PORT>\n\nAfter installation, remove the kube-proxy DaemonSet or scale it to zero, as Cilium's eBPF-based kube-proxy replacement handles ClusterIP, NodePort, and LoadBalancer services natively.",
+        "helm install cilium cilium/cilium --namespace kube-system \\\n  --set kubeProxyReplacement=true\n\nNo additional action is needed; Cilium automatically detects and disables kube-proxy at runtime.",
+        "helm install cilium cilium/cilium --namespace kube-system \\\n  --set datapath.mode=nftables \\\n  --set kubeProxy.enabled=false\n\nRestart all nodes to flush existing iptables rules created by kube-proxy.",
+        "helm install cilium cilium/cilium --namespace kube-system \\\n  --set ebpf.kubeProxy=replace \\\n  --set networking.type=ebpf\n\nDelete all existing Service objects and recreate them so Cilium can program eBPF maps."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. When kubeProxyReplacement is set to true, Cilium requires explicit k8sServiceHost and k8sServicePort so it can communicate with the API server without relying on the kube-proxy-managed kubernetes Service. After Cilium is running with kube-proxy replacement active, the existing kube-proxy DaemonSet should be removed or scaled to zero to avoid conflicting iptables rules. Cilium's eBPF datapath then handles all Service types (ClusterIP, NodePort, LoadBalancer, externalIPs) natively.",
+        "Incorrect. While kubeProxyReplacement=true is the correct flag, omitting k8sServiceHost and k8sServicePort can cause Cilium to fail connecting to the API server when kube-proxy is removed. Cilium does not automatically disable kube-proxy; it must be removed manually.",
+        "Incorrect. Cilium does not use nftables — its datapath is eBPF-based, entirely separate from the netfilter framework. The Helm value 'datapath.mode=nftables' does not exist. While removing stale iptables rules is good practice, node restarts are not the correct approach.",
+        "Incorrect. The Helm values 'ebpf.kubeProxy=replace' and 'networking.type=ebpf' are fabricated and do not exist in Cilium's Helm chart. Additionally, existing Service objects do not need to be deleted — Cilium watches and programs eBPF maps for existing Services automatically."
+      ],
+      "overall_explanation": "Enabling kube-proxy replacement in Cilium is a key Installation and Configuration topic. The correct approach requires: (1) setting kubeProxyReplacement=true in Helm values, (2) providing k8sServiceHost and k8sServicePort so Cilium can reach the API server independently, and (3) removing or disabling kube-proxy after Cilium takes over. Common mistakes include using fabricated Helm values, assuming Cilium auto-disables kube-proxy, or confusing eBPF with netfilter technologies like nftables.",
+      "references": [
+        "https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/",
+        "https://docs.cilium.io/en/stable/gettingstarted/kubeproxy-free/"
+      ],
+      "misconceptionTargeted": "Cilium이 nftables 기반"
+    },
+    {
+      "id": "CCA-010",
+      "domain": "BGP and External Networking",
+      "subtopic": "Options to Connect Cilium-managed Clusters with External Networks",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Strong advanced scenario question. CiliumBGPPeeringPolicy is the correct CRD for configuring BGP sessions with external routers. Option B (Cluster Mesh for non-K8s external connectivity) is a very plausible distractor — Cluster Mesh is K8s-to-K8s only. Option C (external LB always required) targets the misconception that Cilium cannot natively advertise routes. Option D (network policy = routing) targets the policy-vs-routing confusion. The on-premises data center scenario with BGP fabric is realistic and contextually appropriate for this topic. No ambiguity."
+      },
+      "question": "An organization operates a Cilium-managed Kubernetes cluster in an on-premises data center. The network team requires that pod CIDR ranges are advertised to the existing BGP fabric so that external services (legacy VMs, databases) can route traffic directly to pods without NAT. A junior engineer suggests using Cilium Cluster Mesh to connect the Kubernetes cluster to the external network, while another suggests deploying an external hardware load balancer in front of every Service. Which approach correctly leverages Cilium's native capabilities for this requirement?",
+      "options": [
+        "Enable Cilium's BGP control plane by creating a CiliumBGPPeeringPolicy resource that configures BGP peering sessions with the data center's ToR (Top-of-Rack) routers. Cilium will advertise pod CIDR prefixes and Service VIPs via BGP, enabling direct routing from external networks to pods without NAT.",
+        "Use Cilium Cluster Mesh to establish connectivity between the Kubernetes cluster and external VMs by registering external machines as a second cluster. Cluster Mesh will handle cross-network routing and service discovery automatically.",
+        "Deploy an external load balancer for every Kubernetes Service and configure static routes on the data center routers pointing to the load balancer VIPs. Cilium cannot advertise routes to external networks natively.",
+        "Configure CiliumNetworkPolicy egress rules with toCIDR blocks matching the external network ranges. This will instruct Cilium to create bidirectional routes between the cluster and the external BGP fabric."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Cilium includes a native BGP control plane that supports CiliumBGPPeeringPolicy CRD for configuring BGP peering sessions. Through this, Cilium agents can establish BGP sessions with external routers and advertise pod CIDRs, Service LoadBalancer IPs, and other prefixes. This enables direct, NAT-free routing between external networks and Kubernetes pods — a key requirement for on-premises and hybrid deployments.",
+        "Incorrect. Cluster Mesh is designed for Kubernetes-to-Kubernetes multi-cluster connectivity, not for connecting Kubernetes to non-Kubernetes external infrastructure like legacy VMs. External machines cannot be registered as a Cluster Mesh peer.",
+        "Incorrect. While external load balancers can provide connectivity, the claim that Cilium cannot natively advertise routes is false. Cilium's BGP control plane provides native route advertisement capabilities, eliminating the need for per-Service load balancers in this scenario.",
+        "Incorrect. CiliumNetworkPolicy egress toCIDR rules control which traffic is allowed to leave pods, but they do not create routes or participate in BGP. Network policies are security controls, not routing mechanisms."
+      ],
+      "overall_explanation": "Cilium's BGP control plane is the native solution for integrating Kubernetes clusters with external network infrastructure. CiliumBGPPeeringPolicy allows configuring BGP sessions to advertise pod CIDRs and Service VIPs to external routers. Common misconceptions include: confusing Cluster Mesh (multi-cluster K8s) with external network connectivity, assuming external load balancers are always required, and conflating network policy (security) with routing.",
+      "references": [
+        "https://docs.cilium.io/en/stable/network/bgp-control-plane/",
+        "https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane-v2/"
+      ],
+      "misconceptionTargeted": "클러스터 간 통신은 반드시 외부 LB 필요"
+    },
+    {
+      "id": "CCA-011",
+      "domain": "Network Policy",
+      "subtopic": "Policy Enforcement Modes",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 5
+        },
+        "issues": [
+          "Minor difficulty concern: the core concept (default-allow without policies) was already tested at foundational level in CCA-004. This advanced version adds the security team escalation scenario and the empty-endpointSelector fix, which does add complexity, but some overlap exists. Acceptable because the scenario framing and fix identification make it genuinely harder than CCA-004."
+        ],
+        "suggestedFix": null,
+        "comments": "The question effectively wraps a critical security concept in a realistic organizational scenario. Option A (Cilium bug) is a strong distractor for those who assume security CNI = default deny. Option C (datapath mode affects default behavior) is factually wrong but plausible. Option D (first-policy-activates-global-deny) is a subtle misconception about policy scope. The correct answer precisely explains both the why (K8s semantics, allow-all default) and the how (empty endpointSelector, no rules). No ambiguity."
+      },
+      "question": "A security team is onboarding a new microservices application to a Cilium-managed cluster. They assume that because Cilium is a 'security-focused' CNI, all inter-pod traffic is blocked by default until explicitly allowed — similar to a firewall's default-deny posture. They deploy their application pods without creating any NetworkPolicy or CiliumNetworkPolicy resources. After deployment, they observe that all pods can freely communicate with each other. The security team escalates this as a potential security misconfiguration. What is the correct explanation, and what must be done to achieve their desired default-deny posture?",
+      "options": [
+        "This is a Cilium bug. Cilium should enforce default-deny when installed. The team should file an issue and apply a temporary workaround by restarting all Cilium agents with the --enforce-default-deny flag.",
+        "Cilium follows Kubernetes NetworkPolicy semantics: when no policy selects a pod, all traffic is allowed by default. To enforce default-deny, the team must create a CiliumNetworkPolicy with an empty endpointSelector ({}) and no ingress or egress rules in each namespace. This will deny all traffic to and from all pods in that namespace unless explicitly allowed by additional policies.",
+        "Cilium's default behavior depends on the datapath mode. In eBPF mode, the default is deny-all; in legacy mode, the default is allow-all. The team should verify they are running in eBPF mode by checking the Cilium agent logs.",
+        "Cilium only enforces policies after the first CiliumNetworkPolicy is created in the cluster. Since no policies exist yet, the enforcement engine is inactive. Creating any single policy in any namespace will activate cluster-wide default-deny."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This is not a bug. Cilium's default-allow behavior is by design, consistent with Kubernetes NetworkPolicy semantics. The --enforce-default-deny flag does not exist.",
+        "Correct. Following Kubernetes conventions, Cilium defaults to allowing all traffic when no policy selects a pod. This is intentional to avoid breaking existing workloads during CNI adoption. To establish a default-deny posture, teams must explicitly create a CiliumNetworkPolicy with an empty endpointSelector (which matches all pods) and no ingress/egress rules. This causes Cilium to deny all traffic except what is explicitly permitted by other policies. This must be applied per-namespace (or use CiliumClusterwideNetworkPolicy for cluster scope).",
+        "Incorrect. Cilium's default traffic behavior (allow-all without policies) is the same regardless of datapath mode. The eBPF vs legacy distinction affects packet processing performance, not the default policy enforcement posture.",
+        "Incorrect. Cilium's policy enforcement is per-endpoint, not cluster-wide. Creating a policy in one namespace only affects pods selected by that policy's endpointSelector in that namespace. It does not activate a global default-deny."
+      ],
+      "overall_explanation": "The assumption that a security-focused CNI automatically blocks all traffic is one of the most dangerous misconceptions for CCA. Cilium deliberately follows Kubernetes semantics: no policy = allow all. This design prevents accidental service outages during CNI deployment. Achieving default-deny requires explicit action — creating a policy with an empty endpointSelector and no rules. Understanding this is critical for both the exam and production security.",
+      "references": [
+        "https://docs.cilium.io/en/stable/security/policy/language/#default-security-policy",
+        "https://docs.cilium.io/en/stable/security/policy/"
+      ],
+      "misconceptionTargeted": "보안 시스템이므로 NetworkPolicy 없으면 default deny"
+    },
+    {
+      "id": "CCA-012",
+      "domain": "Cluster Mesh",
+      "subtopic": "Benefits of Cluster Mesh for Multi-cluster Connectivity",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Excellent advanced yaml_config_style question. The YAML uses correct cilium.io/v2 apiVersion. The io.cilium.k8s.policy.cluster label is a real Cilium-assigned label for cross-cluster identity — technically accurate. Option B (standard K8s NetworkPolicy with non-existent cross-cluster label) correctly identifies the K8s API limitation. Option C (nodeSelector + CIDR) compounds two errors. Option D (fromRequires without cluster filter) is a subtle distractor — fromRequires exists but does not provide cluster-level filtering. The question genuinely tests advanced Cluster Mesh + Network Policy integration knowledge. No ambiguity."
+      },
+      "question": "Two Kubernetes clusters (cluster-east and cluster-west) both run Cilium. The platform team needs to enforce a network policy that allows only the 'frontend' pods in cluster-east to access the 'backend' Service in cluster-west, while denying all other cross-cluster traffic. Cluster Mesh is already enabled and both clusters share the same CA. Which configuration correctly implements this cross-cluster access control?",
+      "options": [
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: backend-cross-cluster\n  namespace: production\nspec:\n  endpointSelector:\n    matchLabels:\n      app: backend\n  ingress:\n    - fromEndpoints:\n        - matchLabels:\n            app: frontend\n            io.cilium.k8s.policy.cluster: cluster-east\n      toPorts:\n        - ports:\n            - port: \"8080\"\n              protocol: TCP",
+        "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: backend-cross-cluster\n  namespace: production\nspec:\n  podSelector:\n    matchLabels:\n      app: backend\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels:\n              app: frontend\n              cluster: cluster-east\n      ports:\n        - port: 8080\n          protocol: TCP",
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: backend-cross-cluster\n  namespace: production\nspec:\n  nodeSelector:\n    matchLabels:\n      app: backend\n  ingress:\n    - fromCIDR:\n        - 10.0.0.0/16\n      toPorts:\n        - ports:\n            - port: \"8080\"\n              protocol: TCP",
+        "apiVersion: cilium.io/v2\nkind: CiliumNetworkPolicy\nmetadata:\n  name: backend-cross-cluster\n  namespace: production\nspec:\n  endpointSelector:\n    matchLabels:\n      app: backend\n  ingress:\n    - fromRequires:\n        - matchLabels:\n            io.kubernetes.pod.namespace: production\n      toPorts:\n        - ports:\n            - port: \"8080\"\n              protocol: TCP"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. With Cluster Mesh enabled, Cilium extends its identity-based security model across clusters. The label io.cilium.k8s.policy.cluster is automatically assigned to endpoints based on their source cluster. By combining app=frontend with io.cilium.k8s.policy.cluster=cluster-east in the fromEndpoints selector, this policy precisely allows only frontend pods from cluster-east to reach the backend on port 8080. This is applied on cluster-west where the backend pods run, along with a default-deny policy to block all other traffic.",
+        "Incorrect. Standard Kubernetes NetworkPolicy does not support cross-cluster identity labels. The label 'cluster: cluster-east' is not a recognized Kubernetes network policy construct. Cross-cluster policy enforcement requires CiliumNetworkPolicy with Cilium's identity-aware labels.",
+        "Incorrect. This uses nodeSelector instead of endpointSelector (targeting nodes, not pods) and fromCIDR for IP-based filtering. CIDR-based rules cannot distinguish between frontend and other pods from cluster-east, and pod IPs may change. Cilium's identity-based approach with Cluster Mesh is the correct pattern.",
+        "Incorrect. fromRequires adds additional label constraints but does not filter by source cluster. Matching by namespace alone does not restrict to cluster-east specifically, and would allow any pod in the 'production' namespace from any cluster to access the backend."
+      ],
+      "overall_explanation": "Cilium Cluster Mesh extends identity-based network policy across cluster boundaries. The key insight is that Cilium automatically labels endpoints with io.cilium.k8s.policy.cluster to indicate their source cluster. This enables fine-grained cross-cluster access control using standard CiliumNetworkPolicy syntax without relying on IP-based CIDR rules. Common mistakes include using standard Kubernetes NetworkPolicy (which lacks cross-cluster awareness), using CIDR rules (brittle with dynamic pod IPs), or forgetting to filter by source cluster.",
+      "references": [
+        "https://docs.cilium.io/en/stable/network/clustermesh/policy/",
+        "https://docs.cilium.io/en/stable/network/clustermesh/"
+      ],
+      "misconceptionTargeted": "클러스터 간 통신은 반드시 외부 LB 필요"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "description": "Cross-exam topic cluster mappings. Used by certcut-init for efficient admission questions and certcut for cross-exam updates.",
+  "clusters": {
+    "kubernetes_core": {
+      "exams": {
+        "KCNA": ["Kubernetes Fundamentals", "Container Orchestration"],
+        "KCSA": ["Kubernetes Cluster Component Security", "Kubernetes Security Fundamentals"],
+        "CNPA": ["Platform Engineering Core Fundamentals"],
+        "KCA": ["Fundamentals of Kyverno"],
+        "CCA": ["Architecture"],
+        "ICA": ["Istio Installation, Upgrade & Configuration"]
+      },
+      "topics": ["Pods", "Deployments", "Services", "RBAC", "admission controllers", "API server", "kubectl"]
+    },
+    "observability": {
+      "exams": {
+        "KCNA": ["Cloud Native Observability"],
+        "PCA": ["Observability Concepts", "Prometheus Fundamentals", "PromQL", "Alerting & Dashboarding"],
+        "OTCA": ["Fundamentals of Observability", "The OpenTelemetry API and SDK", "The OpenTelemetry Collector"],
+        "CCA": ["Network Observability"],
+        "KCSA": ["Platform Security"],
+        "CNPA": ["Platform Observability, Security, and Conformance"],
+        "ICA": ["Advanced Scenarios"]
+      },
+      "topics": ["metrics", "tracing", "logs", "Prometheus", "OpenTelemetry", "Grafana", "alerting"]
+    },
+    "gitops_cd": {
+      "exams": {
+        "KCNA": ["Cloud Native Application Delivery"],
+        "CGOA": ["GitOps Terminology", "GitOps Principles", "GitOps Patterns", "Tooling"],
+        "CAPA": ["Argo CD", "Argo Rollouts"],
+        "CNPA": ["Continuous Delivery & Platform Engineering"]
+      },
+      "topics": ["declarative", "reconciliation", "ArgoCD", "Flux", "desired state", "drift detection"]
+    },
+    "security_policy": {
+      "exams": {
+        "KCA": ["Writing Policies", "Applying Policies", "Policy Management"],
+        "KCSA": ["Overview of Cloud Native Security", "Kubernetes Threat Model", "Compliance and Security Frameworks"],
+        "CNPA": ["Platform Observability, Security, and Conformance"],
+        "ICA": ["Securing Workloads"]
+      },
+      "topics": ["network policy", "admission control", "mTLS", "Pod Security Standards", "OPA", "Kyverno", "RBAC"]
+    },
+    "service_mesh": {
+      "exams": {
+        "ICA": ["Traffic Management", "Resilience and Fault Injection", "Securing Workloads"],
+        "CCA": ["Service Mesh", "Network Policy"]
+      },
+      "topics": ["traffic management", "mTLS", "sidecar", "L7 policy", "VirtualService", "DestinationRule", "envoy"]
+    },
+    "platform_idp": {
+      "exams": {
+        "CNPA": ["IDPs and Developer Experience", "Platform APIs and Provisioning Infrastructure", "Measuring your Platform"],
+        "CBA": ["Backstage Development Workflow", "Backstage Infrastructure", "Backstage Catalog", "Customizing Backstage"]
+      },
+      "topics": ["developer portal", "service catalog", "self-service", "golden paths", "Backstage", "scaffolding"]
+    },
+    "cicd": {
+      "exams": {
+        "KCNA": ["Cloud Native Application Delivery"],
+        "CAPA": ["Argo Workflows", "Argo Events"],
+        "CGOA": ["Related Practices", "Tooling"],
+        "CNPA": ["Continuous Delivery & Platform Engineering"],
+        "KCSA": ["Platform Security"]
+      },
+      "topics": ["pipelines", "supply chain security", "CI/CD", "automation", "image scanning", "artifact signing"]
+    }
+  }
+}

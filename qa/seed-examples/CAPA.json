@@ -1,0 +1,373 @@
+{
+  "exam": "CAPA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "reviewedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "CAPA-001",
+      "domain": "Argo Workflows",
+      "subtopic": "DAG vs Steps Templates",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically precise. DAG 'dependencies' field and Steps list-of-lists structure are correctly described. All four options are clearly distinguishable. Option B (reversed definitions) and Option D (absolute statements) are classic distractor patterns. The terminology_reversal_style is well-applied — the question tests whether the examinee can distinguish two easily confused concepts. Difficulty is appropriate for foundational level."
+      },
+      "question": "Which statement correctly describes the difference between DAG templates and Steps templates in Argo Workflows?",
+      "options": [
+        "DAG templates define tasks as a dependency graph where tasks run when their dependencies are satisfied, while Steps templates define tasks as an ordered list of sequential and parallel groups.",
+        "Steps templates define tasks as a dependency graph with explicit dependency declarations, while DAG templates define tasks as a sequential list executed one after another.",
+        "DAG templates and Steps templates are interchangeable aliases for the same execution model; the only difference is YAML syntax.",
+        "DAG templates always execute all tasks in parallel, while Steps templates always execute all tasks sequentially with no parallelism."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. DAG templates use a 'dependencies' field to express a directed acyclic graph, and tasks run as soon as their upstream dependencies complete. Steps templates use a list-of-lists structure where each outer list element runs sequentially and inner list elements run in parallel.",
+        "Incorrect. This reverses the definitions. Steps templates are ordered lists (sequential/parallel groups), not dependency graphs. DAG templates use dependency declarations.",
+        "Incorrect. DAG and Steps are distinct execution models with different YAML structures and scheduling semantics. DAG uses dependency-based scheduling; Steps uses positional ordering.",
+        "Incorrect. DAG templates do not always run all tasks in parallel — they respect dependency edges. Similarly, Steps templates support parallelism within a step group using inner list elements."
+      ],
+      "overall_explanation": "A common CAPA misconception is conflating DAG and Steps templates. DAG templates express dependencies explicitly via a 'dependencies' field on each task, enabling maximum parallelism within constraints. Steps templates use positional ordering: each step group runs sequentially, but tasks within a group run in parallel. Understanding this distinction is fundamental to designing efficient Argo Workflows.",
+      "references": [],
+      "misconceptionTargeted": "DAG=Steps (Steps는 순차/병렬 리스트, DAG는 의존성 그래프)"
+    },
+    {
+      "id": "CAPA-002",
+      "domain": "Argo Workflows",
+      "subtopic": "Artifact Passing Between Steps",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent yaml_config_style question. The correct answer uses the proper '{{steps.<name>.outputs.artifacts.<artifact>}}' template expression and 'arguments.artifacts[].from' syntax. All four YAML snippets use the correct apiVersion (argoproj.io/v1alpha1). Distractors target three distinct misconceptions: (1) wrong variable scope (workflow.outputs), (2) parameters vs artifacts confusion, (3) step group ordering (parallel vs sequential). Each distractor would be a plausible mistake for someone learning Argo Workflows. Note: the 'gen' and 'con' templates are not shown, which is acceptable for a focused question — the question clearly states they exist."
+      },
+      "question": "You have an Argo Workflow with two steps: 'generate' produces a file at /tmp/output.txt, and 'consume' needs to read that file. Which Workflow spec correctly passes the artifact from 'generate' to 'consume'?",
+      "options": [
+        "apiVersion: argoproj.io/v1alpha1\nkind: Workflow\nmetadata:\n  name: artifact-pass\nspec:\n  entrypoint: main\n  templates:\n    - name: main\n      steps:\n        - - name: generate\n            template: gen\n        - - name: consume\n            template: con\n            arguments:\n              artifacts:\n                - name: input-file\n                  from: \"{{steps.generate.outputs.artifacts.output-file}}\"",
+        "apiVersion: argoproj.io/v1alpha1\nkind: Workflow\nmetadata:\n  name: artifact-pass\nspec:\n  entrypoint: main\n  templates:\n    - name: main\n      steps:\n        - - name: generate\n            template: gen\n        - - name: consume\n            template: con\n            arguments:\n              artifacts:\n                - name: input-file\n                  from: \"{{workflow.outputs.artifacts.output-file}}\"",
+        "apiVersion: argoproj.io/v1alpha1\nkind: Workflow\nmetadata:\n  name: artifact-pass\nspec:\n  entrypoint: main\n  templates:\n    - name: main\n      steps:\n        - - name: generate\n            template: gen\n        - - name: consume\n            template: con\n            parameters:\n              - name: input-file\n                value: \"{{steps.generate.outputs.artifacts.output-file}}\"",
+        "apiVersion: argoproj.io/v1alpha1\nkind: Workflow\nmetadata:\n  name: artifact-pass\nspec:\n  entrypoint: main\n  templates:\n    - name: main\n      steps:\n        - - name: generate\n            template: gen\n          - name: consume\n            template: con\n            arguments:\n              artifacts:\n                - name: input-file\n                  from: \"{{steps.generate.outputs.artifacts.output-file}}\""
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Artifacts are passed between steps using 'arguments.artifacts' with the 'from' field referencing '{{steps.<step-name>.outputs.artifacts.<artifact-name>}}'. The two steps are in separate step groups (separate outer list items), ensuring 'generate' completes before 'consume' starts.",
+        "Incorrect. '{{workflow.outputs.artifacts.output-file}}' references workflow-level output artifacts, not step-level outputs. To reference a specific step's artifact, use '{{steps.<step-name>.outputs.artifacts.<artifact-name>}}'.",
+        "Incorrect. Artifacts must be passed using 'arguments.artifacts', not 'parameters'. Parameters pass string values; artifacts pass files. Using 'parameters' with an artifact reference will not transfer the file correctly.",
+        "Incorrect. Both steps are in the same step group (same outer list item), meaning they would run in parallel. Since 'consume' depends on 'generate's output, 'generate' must complete first — they must be in separate sequential step groups."
+      ],
+      "overall_explanation": "Artifact passing in Argo Workflows requires: (1) the producing template declares an output artifact, (2) the consuming step references it via 'arguments.artifacts[].from' with the correct template expression, and (3) the steps are ordered so the producer completes before the consumer starts. Common mistakes include confusing parameters with artifacts, using wrong template variable scopes, and incorrect step group ordering.",
+      "references": [],
+      "misconceptionTargeted": "artifact passing에서 parameters와 artifacts 혼동, step 참조 스코프 오류"
+    },
+    {
+      "id": "CAPA-003",
+      "domain": "Argo Workflows",
+      "subtopic": "WorkflowTemplate Reuse",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Added explicit 'same namespace' constraint to eliminate ClusterWorkflowTemplate ambiguity. Updated option C explanation to reflect the namespace constraint."
+      },
+      "question": "A platform team maintains a common CI pipeline step for building container images. Multiple application teams in the same namespace need to reuse this step in their own workflows without duplicating the template definition. The step must accept parameters for image name and Dockerfile path, and updates to the build step should automatically apply to all consuming workflows. Which Argo Workflows approach best satisfies these requirements?",
+      "options": [
+        "Define the build step as a WorkflowTemplate with input parameters, and reference it from each application team's Workflow using templateRef with the WorkflowTemplate name and template name.",
+        "Copy the build template into each application team's Workflow spec and use a Git hook to synchronize changes across all copies.",
+        "Define the build step as a ClusterWorkflowTemplate and have application teams reference it via a templateRef. This allows cross-namespace reuse without duplicating the template in every namespace.",
+        "Create a CronWorkflow that periodically runs the build step, and have application workflows wait for its completion using a Sensor."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. WorkflowTemplate is designed for reusable template definitions. Using templateRef, a Workflow can invoke a template from a WorkflowTemplate by name without duplicating the spec. Input parameters enable customization (image name, Dockerfile path). Updates to the WorkflowTemplate are automatically reflected in all referencing Workflows.",
+        "Incorrect. Duplicating templates defeats the purpose of reusability. Git hooks for synchronization are fragile, error-prone, and do not guarantee consistency across clusters.",
+        "Incorrect. ClusterWorkflowTemplate enables cross-namespace reuse, which is unnecessary here since all teams operate in the same namespace. Using a cluster-scoped resource when namespace-scoped is sufficient violates the principle of least privilege and adds unnecessary scope. WorkflowTemplate within the same namespace is the correct choice.",
+        "Incorrect. CronWorkflow is for scheduled execution, not for reusable build steps. Using Sensors to coordinate between workflows adds unnecessary complexity and does not provide direct template reuse."
+      ],
+      "overall_explanation": "WorkflowTemplate and ClusterWorkflowTemplate are Argo Workflows' mechanisms for template reuse. WorkflowTemplate is namespace-scoped; ClusterWorkflowTemplate is cluster-scoped. Both are referenced via 'templateRef' in a Workflow step. The key distinction from a plain Workflow is that WorkflowTemplates are not directly executable — they serve as reusable libraries. Understanding when to use each is essential for CAPA.",
+      "references": [],
+      "misconceptionTargeted": "WorkflowTemplate vs Workflow 혼동 — WorkflowTemplate은 재사용 라이브러리"
+    },
+    {
+      "id": "CAPA-004",
+      "domain": "Argo Workflows",
+      "subtopic": "Workflow Spec Fundamentals",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": null,
+        "styleConformance": 4,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Clean fill_blank question testing fundamental knowledge. The 'entrypoint' field is a core Workflow spec concept. Both 'entrypoint' and 'spec.entrypoint' are accepted, which is appropriate. The explanation is clear and uses a good analogy (main function). Style conformance is slightly lower because fill_blank with yaml_config_style typically embeds a YAML snippet with a blank — this question is purely textual. Minor style note, not blocking."
+      },
+      "question": "In an Argo Workflow spec, the field that specifies which template to execute first when the workflow starts is called ________.",
+      "answer": "entrypoint",
+      "acceptableAnswers": ["entrypoint", "spec.entrypoint"],
+      "explanation": "The 'entrypoint' field in a Workflow's spec designates the template that serves as the workflow's starting point. Without this field, the Workflow controller does not know which template to begin execution from. This is analogous to a 'main' function in programming. The entrypoint value must match the name of one of the templates defined in the spec.templates array.",
+      "references": [],
+      "misconceptionTargeted": "Workflow spec 기본 구조 이해"
+    },
+    {
+      "id": "CAPA-005",
+      "domain": "Argo CD",
+      "subtopic": "Application vs ApplicationSet",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": null,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Well-designed fill_blank with terminology_reversal_style. The question provides enough context (generators, template-based generation) to distinguish ApplicationSet from Application without being a trivial giveaway. The explanation correctly notes the apiVersion (argoproj.io/v1alpha1) and lists the major generator types (Git, cluster, list, matrix, merge). Acceptable answers are appropriately scoped."
+      },
+      "question": "In Argo CD, a single source-to-destination deployment is represented by an Application resource. To generate multiple Application resources from a single template using generators (such as Git directories, clusters, or lists), you use a(n) ________.",
+      "answer": "ApplicationSet",
+      "acceptableAnswers": ["ApplicationSet", "applicationset", "ApplicationSet resource"],
+      "explanation": "An Application (argoproj.io/v1alpha1) represents a single deployment: one Git source path mapped to one destination cluster/namespace. An ApplicationSet uses generators (Git, cluster, list, matrix, merge, etc.) to produce multiple Application resources from a single template, enabling scalable multi-cluster or multi-environment deployments. A key misconception is treating them as the same resource — Application is a concrete deployment mapping, while ApplicationSet is a templating mechanism that creates Applications programmatically.",
+      "references": [],
+      "misconceptionTargeted": "Application=ApplicationSet (단일 vs 템플릿 기반 생성)"
+    },
+    {
+      "id": "CAPA-006",
+      "domain": "Argo CD",
+      "subtopic": "Sync Policy and Pruning",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Outstanding question. The scenario is realistic and tests a very common Argo CD misconception (selfHeal vs prune). Technical accuracy is perfect — selfHeal reconciles drifted resources back to Git state but does NOT prune orphaned resources. Each distractor targets a different wrong mental model: (1) it's a bug, (2) it's a cache issue, (3) it's a timing issue. All distractors are things a confused user might actually believe. The scenario_based_style is executed well with a concrete debugging situation."
+      },
+      "question": "A developer removes a Deployment manifest from the Git repository that Argo CD tracks. After the next sync, the developer notices the Deployment still exists in the cluster. The Application's sync policy has 'automated.selfHeal: true' enabled but 'automated.prune: false'. What explains this behavior and what change is needed?",
+      "options": [
+        "Self-heal only re-applies desired state from Git; it does not delete resources removed from Git. Enabling 'automated.prune: true' will cause Argo CD to delete cluster resources that no longer have a corresponding manifest in Git.",
+        "This is a bug in Argo CD. Self-heal should automatically delete any resource not present in Git. The developer should file an issue.",
+        "The Deployment persists because Argo CD caches resource manifests. Restarting the argocd-repo-server will clear the cache and trigger deletion.",
+        "Setting 'syncPolicy.automated.selfHeal: true' is sufficient to delete removed resources. The Deployment persists because the sync has not yet triggered; the developer should wait for the next reconciliation cycle."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. In Argo CD, 'selfHeal' ensures that live resources matching Git manifests are reconciled back to their desired state, but it does not prune (delete) resources that have been removed from Git. Pruning is a separate concern controlled by 'automated.prune'. This is an intentional safety feature — deleting resources is a destructive action requiring explicit opt-in.",
+        "Incorrect. This is by design, not a bug. Argo CD separates reconciliation (selfHeal) from deletion (prune) intentionally for safety.",
+        "Incorrect. The resource persists due to the prune setting, not caching. Restarting argocd-repo-server would not change this behavior.",
+        "Incorrect. SelfHeal does not cover pruning regardless of timing. Even after multiple reconciliation cycles, resources removed from Git will not be deleted unless 'automated.prune: true' is enabled."
+      ],
+      "overall_explanation": "Argo CD's sync is not just 'apply manifests' — it includes pruning (deleting resources removed from Git). The sync policy separates these concerns: selfHeal=true re-applies drifted resources, prune=true deletes orphaned resources. This distinction is a common source of confusion and a frequent CAPA exam topic.",
+      "references": [],
+      "misconceptionTargeted": "sync=apply (sync에는 prune/delete 포함, selfHeal과 prune은 별개)"
+    },
+    {
+      "id": "CAPA-007",
+      "domain": "Argo CD",
+      "subtopic": "Helm Values Override in Application",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": null,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Good yaml_config_style fill_blank. The YAML context clearly shows the name/value pair structure that maps to 'parameters' (equivalent to --set). The question explicitly says 'inline (without a separate values file)' which rules out 'valueFiles'. Minor ambiguity note: someone might answer 'values' thinking of inline YAML string, but the YAML structure shown (list of name/value objects) is unambiguous — only 'parameters' uses that format. 'values' takes a raw YAML string. Acceptable answers list could potentially include 'helm.parameters' for completeness, but 'parameters' alone is sufficient given the YAML context."
+      },
+      "question": "In an Argo CD Application spec, to override Helm values inline (without a separate values file), you configure the source with:\n\n```yaml\nspec:\n  source:\n    repoURL: https://charts.example.com\n    chart: my-app\n    targetRevision: 1.2.0\n    helm:\n      ________:\n        - name: image.tag\n          value: \"v2.0.0\"\n        - name: replicas\n          value: \"3\"\n```\n\nFill in the missing field name.",
+      "answer": "parameters",
+      "acceptableAnswers": ["parameters"],
+      "explanation": "In an Argo CD Application's Helm source configuration, the 'parameters' field under 'helm' allows setting individual Helm values as name-value pairs, equivalent to --set flags. This is distinct from 'values' (inline YAML string) or 'valueFiles' (paths to values files). The 'parameters' approach is useful for overriding a small number of values without maintaining a full values file.",
+      "references": [],
+      "misconceptionTargeted": "Helm values override 방법 혼동 — parameters vs values vs valueFiles"
+    },
+    {
+      "id": "CAPA-008",
+      "domain": "Argo CD",
+      "subtopic": "Multi-tenancy and AppProject RBAC",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent advanced scenario question. Tests the critical distinction between AppProject (resource boundary) and Argo CD RBAC (user permission boundary). The scenario provides three concrete constraints (namespace, cluster, source repos) that map precisely to AppProject fields (destinations, sourceRepos). Each distractor represents a different wrong abstraction layer: (1) K8s NetworkPolicy, (2) Argo CD RBAC ConfigMap, (3) K8s RBAC. The explanations clearly articulate why each layer is inappropriate. The clusterResourceWhitelist/Blacklist mention in option A's explanation adds depth."
+      },
+      "question": "An organization runs a shared Argo CD instance serving three teams. The security team requires that Team A can only deploy to the 'team-a' namespace in the 'production' cluster, and can only use Git repositories under 'https://github.com/org/team-a-*'. Team A should not be able to access resources in other teams' namespaces or deploy from other repositories. Which Argo CD resource and configuration enforces these constraints?",
+      "options": [
+        "Create an AppProject named 'team-a' with sourceRepos restricted to 'https://github.com/org/team-a-*', destinations limited to server='production-cluster-url' and namespace='team-a', and assign Team A's Applications to this project.",
+        "Create a Kubernetes NetworkPolicy that restricts Team A's namespace to only accept deployments from specific Git URLs.",
+        "Configure Argo CD's RBAC ConfigMap (argocd-rbac-cm) with a policy granting Team A access only to the 'team-a' namespace, without creating an AppProject.",
+        "Create a ClusterRole and ClusterRoleBinding in Kubernetes that limits Team A's service account to the 'team-a' namespace."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. AppProject is Argo CD's primary multi-tenancy boundary. It restricts: (1) sourceRepos — which Git repos/Helm charts can be used, (2) destinations — which clusters and namespaces can be targeted, and (3) clusterResourceWhitelist/Blacklist — which cluster-scoped resources can be managed. Assigning Team A's Applications to this AppProject enforces all constraints.",
+        "Incorrect. Kubernetes NetworkPolicy controls network traffic between pods, not deployment sources or Git repository access. It cannot enforce which Git repository a deployment originates from.",
+        "Incorrect. RBAC in argocd-rbac-cm controls which Argo CD users/roles can perform actions (create, sync, delete) on Applications. It does not restrict which repositories or destination namespaces an Application can use — that is AppProject's role.",
+        "Incorrect. Kubernetes RBAC controls API access for service accounts, not Argo CD's application deployment model. Even with restricted K8s RBAC, Argo CD uses its own service account and AppProject model for multi-tenancy."
+      ],
+      "overall_explanation": "Argo CD multi-tenancy relies on AppProject resources to define boundaries: allowed source repositories, allowed destination clusters/namespaces, and permitted resource types. RBAC (argocd-rbac-cm) complements this by controlling user permissions on Argo CD operations. Confusing AppProject (what can be deployed where) with RBAC (who can do what) is a common CAPA exam pitfall.",
+      "references": [],
+      "misconceptionTargeted": "AppProject와 RBAC 역할 혼동 — AppProject는 무엇을 어디에, RBAC는 누가 무엇을"
+    },
+    {
+      "id": "CAPA-009",
+      "domain": "Argo Rollouts",
+      "subtopic": "Canary Rollout Strategy",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Strong yaml_config_style question for Argo Rollouts. The correct answer uses valid canary step syntax: setWeight (integer) and pause with duration field using Go duration format ('5m'). Each distractor tests a distinct mistake: (1) indefinite pause vs timed pause, (2) blueGreen strategy misapplied with canary steps, (3) invalid top-level fields instead of steps array. All are technically valid YAML but semantically wrong. The difficulty could arguably be 'intermediate' since the steps syntax is well-documented, but the combination of multiple distractor dimensions justifies 'advanced'."
+      },
+      "question": "You want to configure an Argo Rollout that performs a canary deployment: 20% traffic to the canary for 5 minutes, then 50% for 5 minutes, then full promotion. Which strategy spec is correct?",
+      "options": [
+        "strategy:\n  canary:\n    steps:\n      - setWeight: 20\n      - pause: {duration: 5m}\n      - setWeight: 50\n      - pause: {duration: 5m}",
+        "strategy:\n  canary:\n    steps:\n      - setWeight: 20\n      - pause: {}\n      - setWeight: 50\n      - pause: {duration: 5m}",
+        "strategy:\n  blueGreen:\n    steps:\n      - setWeight: 20\n      - pause: {duration: 5m}\n      - setWeight: 50\n      - pause: {duration: 5m}",
+        "strategy:\n  canary:\n    setWeight: 20\n    pause: 5m\n    setWeight: 50\n    pause: 5m"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. The canary strategy uses a 'steps' array where 'setWeight' controls traffic percentage to the canary and 'pause' with a 'duration' field waits for the specified time. After all steps complete, the rollout automatically promotes to 100%. This configuration correctly sends 20% for 5 minutes, then 50% for 5 minutes, then fully promotes.",
+        "Incorrect. The first 'pause: {}' has no duration, which means it pauses indefinitely until manually promoted. This does not meet the requirement of automatically waiting 5 minutes.",
+        "Incorrect. The 'blueGreen' strategy does not support 'setWeight' or incremental traffic shifting. Blue-green switches traffic atomically between active and preview services. Canary-style progressive delivery requires the 'canary' strategy.",
+        "Incorrect. The canary strategy requires a 'steps' array. Individual top-level fields like 'setWeight' and 'pause' outside of 'steps' are not valid Rollout spec syntax for defining a multi-step canary progression."
+      ],
+      "overall_explanation": "Argo Rollouts canary strategy uses a 'steps' array to define progressive traffic shifts. Key step types include setWeight (traffic percentage), pause (with optional duration), setCanaryScale, and analysis. A pause without a duration ('pause: {}') waits indefinitely for manual promotion. Understanding the steps syntax and blue-green vs canary distinction is essential for CAPA.",
+      "references": [],
+      "misconceptionTargeted": "canary steps 문법, pause {} vs pause {duration}, blueGreen과 canary 혼동"
+    },
+    {
+      "id": "CAPA-010",
+      "domain": "Argo Rollouts",
+      "subtopic": "AnalysisTemplate and Automated Rollback",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": null,
+        "styleConformance": 4,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Correct and clear. The distinction between AnalysisTemplate (definition) and AnalysisRun (execution instance) is well-tested. Accepting both AnalysisTemplate and ClusterAnalysisTemplate is appropriate. Style conformance is slightly lower because the question reads more like terminology_reversal_style than scenario_based_style — there is no multi-sentence scenario, just a conceptual statement with a blank. Minor point, not blocking. Difficulty is appropriate given that AnalysisTemplate is a core Rollouts concept."
+      },
+      "question": "In Argo Rollouts, to run an automated metric check during a canary deployment, you define the metric query and success criteria in an ________ resource, which is then referenced from the Rollout's canary steps to create an AnalysisRun.",
+      "answer": "AnalysisTemplate",
+      "acceptableAnswers": ["AnalysisTemplate", "ClusterAnalysisTemplate", "AnalysisTemplate (or ClusterAnalysisTemplate)"],
+      "explanation": "An AnalysisTemplate defines reusable metric queries and success/failure conditions (e.g., Prometheus queries, web checks). When referenced from a Rollout's canary steps (via 'analysis' step), Argo Rollouts creates an AnalysisRun from the template. If the AnalysisRun fails (metric exceeds failure threshold), the Rollout automatically triggers a rollback. ClusterAnalysisTemplate is the cluster-scoped variant for cross-namespace reuse.",
+      "references": [],
+      "misconceptionTargeted": "AnalysisTemplate vs AnalysisRun 역할 혼동"
+    },
+    {
+      "id": "CAPA-011",
+      "domain": "Argo Events",
+      "subtopic": "Components and Architecture",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": null,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Changed 'three core components' to 'three core CRDs' and replaced 'Trigger' with 'EventBus' to accurately reflect the Argo Events CRD model. Triggers are a field within Sensor spec, not a standalone CRD."
+      },
+      "question": "In Argo Events architecture, the three core CRD resources are: EventSource (detects events and publishes them), ________ (subscribes to events, evaluates dependency conditions, and executes triggers), and EventBus (message transport layer between EventSources and Sensors).",
+      "answer": "Sensor",
+      "acceptableAnswers": ["Sensor", "sensor", "Sensors"],
+      "explanation": "Argo Events has three core CRD resources: (1) EventSource — connects to external event providers (GitHub webhooks, S3 notifications, Kafka topics, etc.) and publishes events to the EventBus. (2) Sensor — subscribes to events on the EventBus, evaluates dependency conditions (e.g., 'when event A AND event B are received'), and executes triggers (defined within the Sensor's spec.triggers[]) when conditions are met. (3) EventBus — provides the message transport layer (NATS, Kafka, or JetStream) between EventSources and Sensors. Note: Triggers are not a separate CRD — they are defined within the Sensor spec as spec.triggers[].",
+      "references": [],
+      "misconceptionTargeted": "Argo Events 3대 컴포넌트 역할 혼동"
+    },
+    {
+      "id": "CAPA-012",
+      "domain": "Argo Events",
+      "subtopic": "Event-driven Workflow Automation",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent cross-project scenario question. Tests the examinee's understanding of when to use Argo Events vs other Argo projects. The correct answer accurately describes the EventSource -> Sensor -> Trigger pattern with payload parameterization. Each distractor maps to a different Argo project misapplication: (1) Argo CD for registry watching, (2) CronWorkflow polling, (3) fictional built-in event listener. The Argo CD Image Updater mention in Option B's explanation is a thoughtful detail that prevents over-simplification. This question effectively tests CAPA domain boundary knowledge."
+      },
+      "question": "A team wants to automatically trigger an Argo Workflow whenever a new container image is pushed to a specific container registry repository. The workflow should receive the image tag as a parameter. Which Argo Events configuration approach correctly implements this?",
+      "options": [
+        "Create an EventSource of type 'webhook' that receives registry push notifications, a Sensor that subscribes to events from this EventSource, and a Trigger in the Sensor that creates an Argo Workflow with the image tag extracted from the event payload using parameterization.",
+        "Create an Argo CD Application that watches the container registry and triggers a sync whenever a new image tag is detected.",
+        "Create a CronWorkflow that polls the container registry every minute and runs the workflow if a new image is found.",
+        "Configure the Argo Workflows controller to directly watch the container registry for new images using a built-in event listener."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Argo Events' EventSource receives external events (registry webhook notifications), the Sensor evaluates the event and extracts payload data, and the Trigger creates an Argo Workflow with parameters populated from the event payload. This is the standard event-driven automation pattern in the Argo ecosystem.",
+        "Incorrect. Argo CD watches Git repositories for manifest changes, not container registries for image pushes. While Argo CD Image Updater exists, it updates Git manifests rather than triggering arbitrary workflows.",
+        "Incorrect. Polling with CronWorkflow is inefficient, has latency (up to 1 minute), and requires custom logic to track which images have been processed. Event-driven automation via Argo Events is the recommended pattern.",
+        "Incorrect. The Argo Workflows controller does not have a built-in container registry event listener. Event-driven workflow triggering is handled by Argo Events, a separate project in the Argo ecosystem."
+      ],
+      "overall_explanation": "Argo Events is the Argo ecosystem's event-driven automation layer. The standard pattern is: EventSource (receives external events) -> EventBus (message transport) -> Sensor (evaluates conditions, extracts data) -> Trigger (creates resources like Workflows). Understanding how these components connect and when to use Argo Events vs other Argo projects is a key CAPA exam topic.",
+      "references": [],
+      "misconceptionTargeted": "Argo 프로젝트 간 역할 혼동 — Events는 이벤트 기반 자동화, CD는 GitOps, Workflows는 워크플로우 실행"
+    }
+  ]
+}

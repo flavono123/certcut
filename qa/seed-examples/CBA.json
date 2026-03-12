@@ -1,0 +1,421 @@
+{
+  "exam": "CBA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "reviewedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "CBA-001",
+      "domain": "Customizing Backstage",
+      "subtopic": "Frontend versus backend plugins",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically accurate description of frontend (createPlugin/React) vs backend (createBackendPlugin) registration. Option B correctly references the new backend system's factory pattern. Distractors are plausible — option A targets the 'same factory' misconception, option C is a clean reversal, option D is a subtle near-miss. Minor note: option B could mention that in the new frontend system (declarative, via app-config), frontend plugins are also shifting toward declarative config, but for the current exam scope this is correct. Explanation correctly distinguishes legacy (createRouter) and new backend system (createBackendPlugin)."
+      },
+      "question": "Which statement correctly describes how frontend and backend plugins are registered in a Backstage application?",
+      "options": [
+        "Both frontend and backend plugins are registered using the same createPlugin factory function in App.tsx",
+        "Frontend plugins are registered as React components via the app configuration, while backend plugins use a plugin factory pattern (e.g., createBackendPlugin) registered in the backend startup",
+        "Backend plugins are registered as React components in App.tsx, while frontend plugins use createBackendPlugin in the backend index",
+        "Frontend and backend plugins are registered identically, but frontend plugins import from @backstage/frontend and backend from @backstage/backend"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Frontend and backend plugins have fundamentally different registration patterns. Frontend plugins are React-based and mounted in the app, while backend plugins use a distinct factory API in the backend package.",
+        "Correct. Frontend plugins are React components (created with createPlugin) that are wired into the Backstage app's routing and UI layer in packages/app. Backend plugins use createBackendPlugin (new backend system) or createRouter (legacy) and are registered in the backend startup code in packages/backend. These are completely different patterns.",
+        "Incorrect. This reverses the registration patterns. React components belong to the frontend, not the backend. Backend plugins do not appear in App.tsx.",
+        "Incorrect. While the import packages differ, the registration mechanisms themselves are fundamentally different, not just the import paths. Frontend uses React component mounting; backend uses a plugin factory pattern."
+      ],
+      "overall_explanation": "A common misconception is that backend and frontend plugins follow the same registration pattern. In reality, the Backstage architecture separates the two: frontend plugins are React components mounted in the app shell (packages/app), while backend plugins are registered through a factory pattern in the backend entry point (packages/backend). Understanding this separation is essential for customizing Backstage.",
+      "references": [
+        "https://backstage.io/docs/plugins/create-a-plugin",
+        "https://backstage.io/docs/plugins/backend-plugin"
+      ],
+      "misconceptionTargeted": "backend plugin과 frontend plugin이 같은 방식으로 등록"
+    },
+    {
+      "id": "CBA-002",
+      "domain": "Customizing Backstage",
+      "subtopic": "Customizing Backstage plugins",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent scenario question. The three-step approach (frontend plugin + route registration + SidebarItem) is the canonical Backstage pattern. Each distractor targets a real misconception: standalone deployment (A), backend serving HTML (C), cross-importing backend into frontend (D). The second reference (app-custom-theme) is tangentially relevant — a more fitting reference would be the plugin composability or sidebar docs — but this is minor."
+      },
+      "question": "A developer wants to add a custom sidebar navigation item that links to a new page in their Backstage instance. The page should display data from an existing backend plugin. Which approach correctly implements this requirement?",
+      "options": [
+        "Create a standalone React application that calls the backend plugin's API directly and deploy it alongside Backstage",
+        "Add a new frontend plugin with a routable extension component, register its route in App.tsx, and add a SidebarItem in the app's Root component pointing to the new route",
+        "Modify the backend plugin to serve an HTML page at a new endpoint and link to it from the sidebar as an external URL",
+        "Install the backend plugin in packages/app and import its React components directly into the sidebar"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Backstage plugins cannot run independently outside the Backstage app. A standalone React application would lack access to the Backstage API layer, authentication context, and theme system.",
+        "Correct. The standard approach is: (1) create a frontend plugin with a routable extension (using createPlugin and createRoutableExtension), (2) register its route in App.tsx with a Route element, and (3) add a SidebarItem in the Root component that navigates to the plugin's route. The frontend plugin fetches data from the backend plugin through Backstage's proxy or API client.",
+        "Incorrect. Backend plugins in Backstage serve API responses (typically JSON), not HTML pages. The frontend-backend separation is a core architectural principle. Rendering UI is exclusively the frontend's responsibility.",
+        "Incorrect. Backend plugins are not designed to be imported into the frontend packages/app. They run in a separate Node.js process. Frontend plugins communicate with backend plugins via HTTP APIs, not direct imports."
+      ],
+      "overall_explanation": "This scenario tests understanding of Backstage's client-server architecture and the proper way to extend the UI. Adding navigation involves three layers: a frontend plugin (React component), route registration (App.tsx), and sidebar configuration (Root component). The key insight is that plugins must operate within the Backstage app framework and cannot function independently.",
+      "references": [
+        "https://backstage.io/docs/plugins/composability",
+        "https://backstage.io/docs/getting-started/app-custom-theme"
+      ],
+      "misconceptionTargeted": "Backstage plugin이 독립 실행 가능; frontend/backend 경계 혼동"
+    },
+    {
+      "id": "CBA-003",
+      "domain": "Customizing Backstage",
+      "subtopic": "Using Material UI components",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Changed answer to 'createUnifiedTheme' only (current Backstage API, post-1.x). Removed deprecated 'createTheme' from acceptable answers. Changed style from 'yaml_config_style' to 'terminology_reversal_style'."
+      },
+      "question": "In a Backstage frontend plugin, you want to create a custom theme that overrides the default primary color. Backstage uses Material UI for theming. To create a custom theme using the current unified theme API, you call the _____ function from @backstage/theme and pass it to the app's ThemeProvider.",
+      "answer": "createUnifiedTheme",
+      "acceptableAnswers": ["createUnifiedTheme", "createUnifiedTheme()"],
+      "explanation": "Backstage provides the createUnifiedTheme function from the @backstage/theme package to generate a custom theme object compatible with both Backstage's component library and Material UI. The older 'createTheme' function is deprecated in favor of createUnifiedTheme, which supports unified theming across MUI v4 and v5 components. This function accepts a palette configuration (including primary, secondary, and navigation colors) and produces a theme that can be registered in the app's createApp configuration. Directly using Material UI's createTheme without the Backstage wrapper would miss Backstage-specific token mappings (e.g., sidebar colors, page header gradients), resulting in a partially styled application.",
+      "references": [
+        "https://backstage.io/docs/getting-started/app-custom-theme"
+      ],
+      "misconceptionTargeted": "Material UI v4 vs v5 API 혼동; Backstage theme wrapper 필요성"
+    },
+    {
+      "id": "CBA-004",
+      "domain": "Customizing Backstage",
+      "subtopic": "Make changes to React code in Backstage App",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Converted from trivial fill_blank to MCQ with plausible wrong import paths. Downgraded from 'advanced' to 'intermediate'."
+      },
+      "question": "A team created a new backend plugin using the new backend system. The plugin package is named @internal/plugin-my-feature-backend. To register it in packages/backend/src/index.ts, which import path should be used?",
+      "options": [
+        "backend.add(import('@internal/plugin-my-feature-backend'))",
+        "backend.add(import('./plugins/my-feature-backend'))",
+        "backend.add(import('@backstage/plugin-my-feature-backend'))",
+        "backend.add(import('@internal/my-feature-backend'))"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. In Backstage's new backend system, plugins are registered using dynamic imports passed to backend.add(). The import path must match the plugin's package name exactly: @internal/plugin-my-feature-backend. This declarative pattern replaces the legacy approach of manually creating routers.",
+        "Incorrect. Relative file paths are not used for plugin registration in the new backend system. Backstage uses the npm package name, not a file path. The plugin is a separate workspace package resolved by the package manager.",
+        "Incorrect. The @backstage/ scope is reserved for official Backstage packages maintained by the project. Custom plugins created within a Backstage instance use the @internal/ scope (or a custom scope defined in the monorepo).",
+        "Incorrect. The package name must include the 'plugin-' prefix as part of the Backstage naming convention. The full package name @internal/plugin-my-feature-backend must be used exactly as declared in the plugin's package.json."
+      ],
+      "overall_explanation": "In Backstage's new backend system, plugins are registered in the backend entry point (packages/backend/src/index.ts) using dynamic imports passed to backend.add(). The import path must match the plugin's package name exactly. Common mistakes include using relative paths instead of package names, confusing the @internal/ scope with @backstage/, and omitting the 'plugin-' prefix.",
+      "references": [
+        "https://backstage.io/docs/backend-system/building-backends/index"
+      ],
+      "misconceptionTargeted": "plugin 등록 방식 (old vs new backend system) 혼동"
+    },
+    {
+      "id": "CBA-005",
+      "domain": "Backstage Catalog",
+      "subtopic": "Using annotations",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent yaml_config_style question. All four YAML options are well-constructed. Option A uses correct annotation keys (github.com/project-slug, jenkins.io/job-full-name) in the correct location (metadata.annotations). Each distractor targets a distinct real-world mistake: labels vs annotations (B), spec vs metadata placement (C), wrong annotation key format (D). The annotation keys are accurate per Backstage well-known annotations documentation. Question length is appropriate for a config-comparison format."
+      },
+      "question": "A team wants their component in the Backstage catalog to link to its source code repository and CI/CD pipeline. Which catalog-info.yaml snippet uses annotations correctly?\n\n```yaml\n# Option A\napiVersion: backstage.io/v1alpha1\nkind: Component\nmetadata:\n  name: my-service\n  annotations:\n    github.com/project-slug: my-org/my-service\n    jenkins.io/job-full-name: my-org/my-service-build\nspec:\n  type: service\n  lifecycle: production\n  owner: team-backend\n```\n\n```yaml\n# Option B\napiVersion: backstage.io/v1alpha1\nkind: Component\nmetadata:\n  name: my-service\n  labels:\n    github.com/project-slug: my-org/my-service\n    jenkins.io/job-full-name: my-org/my-service-build\nspec:\n  type: service\n  lifecycle: production\n  owner: team-backend\n```\n\n```yaml\n# Option C\napiVersion: backstage.io/v1alpha1\nkind: Component\nmetadata:\n  name: my-service\nspec:\n  type: service\n  lifecycle: production\n  owner: team-backend\n  annotations:\n    github.com/project-slug: my-org/my-service\n    jenkins.io/job-full-name: my-org/my-service-build\n```\n\n```yaml\n# Option D\napiVersion: backstage.io/v1alpha1\nkind: Component\nmetadata:\n  name: my-service\n  annotations:\n    backstage.io/github-repo: my-org/my-service\n    backstage.io/jenkins-job: my-org/my-service-build\nspec:\n  type: service\n  lifecycle: production\n  owner: team-backend\n```",
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C",
+        "Option D"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Annotations are placed under metadata.annotations using the correct annotation keys. github.com/project-slug and jenkins.io/job-full-name are the standard annotation keys recognized by the GitHub and Jenkins plugins respectively.",
+        "Incorrect. This places the integration keys under metadata.labels instead of metadata.annotations. Labels are used for filtering and categorization, not for plugin integrations. Backstage plugins look for data in annotations, not labels.",
+        "Incorrect. This places annotations under spec instead of metadata. Annotations must be under metadata.annotations according to the Backstage entity descriptor format. The spec section defines the entity's type-specific configuration.",
+        "Incorrect. The annotation keys backstage.io/github-repo and backstage.io/jenkins-job are not the standard keys. The correct keys are github.com/project-slug and jenkins.io/job-full-name. Annotation key typos are a common cause of missing plugin features."
+      ],
+      "overall_explanation": "Backstage catalog entities use annotations (under metadata.annotations) to integrate with external systems. Each plugin defines its own annotation keys following a reverse-domain convention. Common mistakes include: placing annotations in the wrong YAML location (under spec or labels instead of metadata.annotations), and using incorrect annotation key names. The exact key format matters because plugins look up specific keys to discover integration targets.",
+      "references": [
+        "https://backstage.io/docs/features/software-catalog/well-known-annotations"
+      ],
+      "misconceptionTargeted": "annotation key 오타; annotation 위치 혼동"
+    },
+    {
+      "id": "CBA-006",
+      "domain": "Backstage Catalog",
+      "subtopic": "Working with automated ingestion",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Well-constructed scenario testing discovery providers. Correct answer accurately describes GithubEntityProvider and catalog.providers configuration. Distractor A (manual-only) targets the key misconception. Distractor C (cron job + REST API) is realistic but clearly inferior. Distractor D (monolithic file) is a genuine anti-pattern some teams attempt. The question stem effectively frames the scale problem (200+ services, multiple orgs) that motivates automated discovery. Good alignment with domain-hints misconception 'catalog entity가 수동 등록만 가능'."
+      },
+      "question": "A platform team manages 200+ microservices across multiple GitHub organizations. They want all services with a catalog-info.yaml file to automatically appear in the Backstage catalog without manual registration. A team member suggests manually registering each repository's catalog-info.yaml URL through the Backstage UI. What is the recommended approach?",
+      "options": [
+        "Use the manual registration UI for each repository since the catalog only supports manual entity registration",
+        "Configure a GitHub entity discovery provider in the Backstage app-config.yaml to automatically scan organizations and discover catalog-info.yaml files across all repositories",
+        "Write a cron job that calls the Backstage REST API to register each repository URL on a schedule",
+        "Place all 200+ catalog-info.yaml contents into a single monolithic YAML file and register it once"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. The catalog supports both manual registration and automated discovery. For large-scale environments, manual registration is impractical and does not scale. Discovery providers are the recommended solution for automatic ingestion.",
+        "Correct. Backstage supports entity discovery providers (e.g., GithubEntityProvider, GitlabDiscoveryEntityProvider) that automatically scan configured organizations or groups, discover catalog-info.yaml files, and ingest entities. This is configured in app-config.yaml under the catalog.providers section and scales to hundreds or thousands of repositories.",
+        "Incorrect. While the catalog API exists, building a custom cron job duplicates functionality already built into Backstage's discovery provider system. It also adds maintenance burden and lacks the built-in error handling and incremental update logic of providers.",
+        "Incorrect. Combining all entity definitions into a single file creates a maintenance nightmare, defeats the purpose of distributed ownership (each team maintaining their own catalog-info.yaml), and makes it impossible to track which team changed what."
+      ],
+      "overall_explanation": "A key misconception is that catalog entities can only be added manually. Backstage provides entity discovery providers that automatically scan source code management systems (GitHub, GitLab, Bitbucket, etc.) for catalog-info.yaml files. This is the recommended pattern for organizations with many services, as it enables distributed ownership while centralizing the catalog.",
+      "references": [
+        "https://backstage.io/docs/integrations/github/discovery"
+      ],
+      "misconceptionTargeted": "catalog entity가 수동 등록만 가능"
+    },
+    {
+      "id": "CBA-007",
+      "domain": "Backstage Catalog",
+      "subtopic": "Troubleshooting entity ingestion",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 3,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Technically accurate — spec.owner is indeed the required field for Component entities. The explanation is thorough, covering the entity reference format and broken reference behavior. Minor style concern: tagged as yaml_config_style but the question is a pure recall fill-in-the-blank with no YAML presented. Would be stronger as an MCQ with a YAML snippet where the candidate identifies the correct field placement. The subtopic 'Troubleshooting entity ingestion' is a loose fit — this is more about descriptor format knowledge. However, the content itself is solid and unambiguous enough to pass."
+      },
+      "question": "A Component entity in the Backstage catalog must specify its owner. In a catalog-info.yaml file, the owner is defined under the _____ field using a reference to a Group or User entity.",
+      "answer": "spec.owner",
+      "acceptableAnswers": ["spec.owner", "spec: owner", "spec.owner field"],
+      "explanation": "In Backstage's catalog entity descriptor, the owner of a Component is specified under spec.owner using a reference string (e.g., 'group:default/team-backend' or just 'team-backend'). This is a required field for Component entities. A common mistake is placing the owner under metadata instead of spec, or using an incorrect reference format. The owner field establishes an ownedBy/ownerOf relation in the catalog, enabling the 'My Components' view and ownership-based access patterns. If spec.owner references a Group or User entity that does not exist in the catalog, the entity will still be ingested but the ownership relation will show as a broken reference.",
+      "references": [
+        "https://backstage.io/docs/features/software-catalog/descriptor-format#specowner-required"
+      ],
+      "misconceptionTargeted": "catalog-info.yaml의 spec 필드를 다른 entity type에 잘못 적용"
+    },
+    {
+      "id": "CBA-008",
+      "domain": "Backstage Infrastructure",
+      "subtopic": "Understand the Backstage framework",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 4,
+        "difficulty": 5,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. This is textbook architecture recall with obviously wrong alternatives."
+      },
+      "question": "Which statement correctly describes Backstage's architecture?",
+      "options": [
+        "Backstage is a monolithic application where the UI and backend run in a single process, sharing the same port",
+        "Backstage uses a client-server architecture: a React frontend (single-page app) served as static assets, and a Node.js backend that provides API endpoints and proxies external service calls",
+        "Backstage is a collection of standalone microservices, each plugin running as its own independent process with its own database",
+        "Backstage is a server-rendered application where the Node.js backend generates HTML pages and sends them to the browser"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Backstage separates frontend and backend into distinct packages (packages/app and packages/backend) that can run as separate processes. In development, they run on different ports (typically 3000 and 7007).",
+        "Correct. Backstage follows a client-server architecture. The frontend is a React single-page application (SPA) built with Material UI. The backend is a Node.js application that hosts plugin APIs, manages the catalog, and proxies calls to external services. In production, the backend typically serves the frontend's static assets, but they remain architecturally separate.",
+        "Incorrect. Backstage plugins do not run as independent microservices. All backend plugins run within a single Node.js backend process. Plugins cannot operate independently outside the Backstage application framework.",
+        "Incorrect. Backstage is not server-rendered. The frontend is a React SPA that runs entirely in the browser and communicates with the backend via REST APIs. There is no server-side HTML generation."
+      ],
+      "overall_explanation": "Understanding Backstage's client-server architecture is foundational. The frontend (React SPA) and backend (Node.js) are separate but interdependent. Plugins extend both layers but always operate within the Backstage app framework. This architecture enables a rich interactive UI while keeping sensitive operations (database access, secret management, external API calls) on the server side.",
+      "references": [
+        "https://backstage.io/docs/overview/architecture-overview"
+      ],
+      "misconceptionTargeted": "Backstage plugin이 독립 실행 가능; 아키텍처 오해"
+    },
+    {
+      "id": "CBA-009",
+      "domain": "Backstage Infrastructure",
+      "subtopic": "Configure Backstage",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Textbook yaml_config_style question. Option A correctly shows backend.database with client: pg and connection object — this matches the official Backstage database configuration documentation. Distractors are well-designed: Option B uses wrong nesting and field names (type vs client), Option C shows sqlite3 in-memory (valid syntax but wrong for production), Option D puts database under catalog (wrong parent). The use of ${VAR} environment variable substitution in the correct answer reinforces production best practices. Excellent alignment with the exam's 'Configure Backstage' subtopic."
+      },
+      "question": "A team needs to configure their Backstage instance to connect to a PostgreSQL database for production. Which app-config.production.yaml snippet correctly configures the database backend?\n\n```yaml\n# Option A\nbackend:\n  database:\n    client: pg\n    connection:\n      host: ${POSTGRES_HOST}\n      port: ${POSTGRES_PORT}\n      user: ${POSTGRES_USER}\n      password: ${POSTGRES_PASSWORD}\n```\n\n```yaml\n# Option B\ndatabase:\n  type: postgresql\n  url: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}\n```\n\n```yaml\n# Option C\nbackend:\n  database:\n    client: sqlite3\n    connection: ':memory:'\n```\n\n```yaml\n# Option D\ncatalog:\n  database:\n    client: pg\n    connection:\n      host: ${POSTGRES_HOST}\n      port: ${POSTGRES_PORT}\n```",
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C",
+        "Option D"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Database configuration in Backstage is placed under backend.database. The client field specifies the Knex.js database driver ('pg' for PostgreSQL, 'better-sqlite3' for SQLite). The connection object provides individual connection parameters. Environment variable substitution using ${VAR} syntax is the recommended pattern for production secrets.",
+        "Incorrect. The database configuration is nested under the top-level 'database' key without the 'backend' parent, and uses 'type' instead of 'client'. Backstage uses Knex.js and expects the configuration under backend.database with a 'client' field.",
+        "Incorrect. While this is valid syntax for a development setup, sqlite3 with in-memory storage is not suitable for production. Data is lost on restart, and it does not support concurrent access from multiple backend instances.",
+        "Incorrect. The database configuration is placed under 'catalog' instead of 'backend'. The catalog plugin uses the shared backend database configuration. Each plugin's database is managed through the backend.database setting, not configured individually."
+      ],
+      "overall_explanation": "Backstage uses Knex.js as its database abstraction layer. Production deployments require a persistent database (PostgreSQL is recommended). The configuration lives under backend.database in the app-config YAML. Key fields are 'client' (the Knex driver name) and 'connection' (driver-specific parameters). Using environment variable substitution (${VAR}) for sensitive values is the standard practice for production configurations.",
+      "references": [
+        "https://backstage.io/docs/getting-started/config/database"
+      ],
+      "misconceptionTargeted": "Backstage 설정 구조 및 database 설정 위치 혼동"
+    },
+    {
+      "id": "CBA-010",
+      "domain": "Backstage Infrastructure",
+      "subtopic": "Deploy Backstage to production",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 4,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Converted from trivial fill_blank ('Dockerfile') to MCQ testing actual Backstage production build workflow decisions. Downgraded from 'advanced' to 'intermediate'."
+      },
+      "question": "A team is preparing their Backstage application for production deployment to Kubernetes. Which build and containerization workflow is recommended?",
+      "options": [
+        "Run 'yarn build:backend' to create the backend bundle, then use the multi-stage Dockerfile at packages/backend/Dockerfile to create a minimal production image containing only the bundle and runtime dependencies.",
+        "Run 'yarn dev' in the container and expose port 3000 directly, since the development server handles both frontend and backend.",
+        "Run 'tsc' to compile TypeScript to JavaScript, then copy the entire node_modules and dist directories into a single-stage Docker image.",
+        "Build the frontend and backend separately into two container images and deploy them as independent microservices with separate databases."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Backstage provides a multi-stage Dockerfile (at packages/backend/Dockerfile) specifically designed for production builds. The first stage installs dependencies and builds the backend bundle via 'yarn build:backend'. The second stage creates a minimal Node.js image containing only the production bundle and runtime dependencies, excluding dev dependencies, source code, and build tools.",
+        "Incorrect. The development server (yarn dev) is not suitable for production — it includes hot-reloading overhead, unoptimized builds, and development-only dependencies. Production deployments require building static assets and a backend bundle.",
+        "Incorrect. Using 'tsc' directly does not create a proper Backstage production bundle. The Backstage build process handles more than TypeScript compilation — it bundles the frontend, resolves plugin dependencies, and creates a standalone backend package. A single-stage image with full node_modules is unnecessarily large.",
+        "Incorrect. Backstage's backend serves the frontend's static assets in production — they run as a single process, not as separate microservices. Splitting them adds unnecessary infrastructure complexity without architectural benefit."
+      ],
+      "overall_explanation": "Backstage's recommended production deployment workflow is: (1) run 'yarn build:backend' to create an optimized backend bundle, (2) run 'yarn build' for the frontend static assets, (3) use the provided multi-stage Dockerfile to create a minimal container image. The backend serves both the API and the frontend static assets in production as a single process.",
+      "references": [
+        "https://backstage.io/docs/deployment/docker"
+      ],
+      "misconceptionTargeted": "production 배포 프로세스 이해"
+    },
+    {
+      "id": "CBA-011",
+      "domain": "Backstage Development Workflow",
+      "subtopic": "Download and install dependencies with NPM/Yarn",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 4,
+        "distractorPlausibility": 5,
+        "styleConformance": 4,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Good question testing Yarn workspace commands in a Backstage monorepo context. The correct answer (yarn --cwd packages/app add) and the alternative (yarn workspace app add) are both valid. Distractors are well-chosen: npm (A) catches the npm-vs-yarn confusion, manual node_modules copy (C) is absurdist but some beginners try it, root yarn add (D) is a real mistake. Minor accuracy note: newer Backstage projects may use Yarn 3+ (Berry) where the command would be 'yarn workspace @backstage/app add <pkg>'. The explanation mentions 'yarn --cwd' which works for Yarn Classic but not Berry. However, for the exam's scope this is acceptable since the CBA exam documentation doesn't specify Yarn version. Slight ambiguity: 'yarn workspace app add' assumes the workspace name in package.json is exactly 'app', which it may be 'packages/app' or '@backstage/app'. Passes overall but worth noting."
+      },
+      "question": "A developer wants to add a new NPM dependency only to the frontend package (packages/app) in a Backstage monorepo. Which approach is correct?",
+      "options": [
+        "Run 'npm install <package>' from the repository root and it will automatically install only in packages/app",
+        "Run 'yarn --cwd packages/app add <package>' from the repository root to install the dependency in the correct workspace package",
+        "Copy the dependency manually into packages/app/node_modules and update its package.json by hand",
+        "Run 'yarn add <package>' from the repository root, which installs the dependency globally across all packages in the monorepo"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Backstage uses Yarn (not npm) as its default package manager. Running npm install in a Yarn-managed monorepo can cause conflicts with the yarn.lock file and create inconsistent dependency trees.",
+        "Correct. Backstage uses Yarn workspaces in a monorepo structure. To add a dependency to a specific package, use 'yarn --cwd packages/app add <package>' (or 'yarn workspace app add <package>'). This updates only packages/app/package.json while maintaining the shared node_modules hoisting at the root via Yarn workspaces.",
+        "Incorrect. Manually copying packages into node_modules bypasses the dependency resolution system entirely. Changes would be lost on the next 'yarn install' and the dependency would not be tracked in package.json or yarn.lock.",
+        "Incorrect. Running 'yarn add <package>' at the root adds the dependency to the root package.json, not to packages/app. In a monorepo, root dependencies are typically reserved for shared development tools (linters, formatters), not package-specific dependencies."
+      ],
+      "overall_explanation": "Backstage's monorepo uses Yarn workspaces, where each directory (packages/app, packages/backend, plugins/*) is an independent workspace with its own package.json. Dependencies must be added to the correct workspace to maintain proper separation. Understanding Yarn workspace commands is essential for the development workflow because incorrect dependency placement can cause build failures, bundle size bloat, or runtime errors.",
+      "references": [
+        "https://backstage.io/docs/getting-started/"
+      ],
+      "misconceptionTargeted": "monorepo 구조와 패키지 관리 이해"
+    },
+    {
+      "id": "CBA-012",
+      "domain": "Backstage Development Workflow",
+      "subtopic": "Build and run Backstage projects locally",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 4,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. Port number recall is trivia-level knowledge requiring no analytical reasoning."
+      },
+      "question": "A developer clones a Backstage project and runs `yarn install` followed by `yarn dev`. The `yarn dev` command starts both the frontend and backend in development mode concurrently. The frontend dev server (webpack) runs on port 3000 and proxies API requests to the backend, which by default listens on port _____.",
+      "answer": "7007",
+      "acceptableAnswers": ["7007", "7007/tcp"],
+      "explanation": "In Backstage's local development setup, the backend server defaults to port 7007. The frontend development server (typically on port 3000) is configured to proxy API calls (e.g., /api/*) to the backend at localhost:7007. This split allows hot-reloading on both sides independently: frontend changes trigger webpack HMR, while backend changes trigger a Node.js restart via nodemon or ts-node-dev. The port can be customized in app-config.local.yaml under backend.listen.port, but 7007 is the standard default. Understanding this dual-server setup is essential for debugging issues where the frontend loads but API calls fail, which typically indicates the backend is not running or is on a different port.",
+      "references": [
+        "https://backstage.io/docs/getting-started/running-backstage-locally"
+      ],
+      "misconceptionTargeted": "Backstage client-server 아키텍처 및 로컬 개발 포트 이해"
+    }
+  ]
+}

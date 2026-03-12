@@ -1,0 +1,287 @@
+{
+  "exam": "KCA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "KCA-001",
+      "domain": "Fundamentals of Kyverno",
+      "subtopic": "Kyverno architecture and components",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Kyverno is indeed a Kubernetes-native admission controller using CRDs, no Rego required. All distractors are plausible misconceptions (OPA/Rego, sidecar proxy, eBPF) and clearly wrong. Style conforms to terminology_reversal pattern. Difficulty appropriate for foundational. No ambiguity. Scores: accuracy=5, distractor=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "Which statement correctly describes how Kyverno integrates with Kubernetes to enforce policies?",
+      "options": [
+        "Kyverno uses a Rego-based policy engine and stores policies as ConfigMaps in the kyverno-system namespace.",
+        "Kyverno runs as a Kubernetes admission controller, uses Custom Resource Definitions (CRDs) to define policies in native YAML, and requires no separate policy language like Rego.",
+        "Kyverno operates as an external sidecar proxy attached to each Pod, intercepting API calls before they reach the API server.",
+        "Kyverno compiles policies into eBPF programs loaded into the kernel to intercept Kubernetes API requests at the network level."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Kyverno does not use Rego — that is OPA/Gatekeeper's policy language. Kyverno policies are Kubernetes CRDs, not ConfigMaps.",
+        "Correct. Kyverno is a Kubernetes-native policy engine that runs as an admission controller (via webhooks). Policies are defined as CRDs using standard YAML without requiring a separate language like Rego. This is a key differentiator from OPA/Gatekeeper.",
+        "Incorrect. Kyverno is not a sidecar proxy. It runs as a Deployment in the cluster and registers as a webhook admission controller with the API server.",
+        "Incorrect. Kyverno does not use eBPF. It operates at the Kubernetes API layer through admission webhooks, not at the kernel/network level."
+      ],
+      "overall_explanation": "A fundamental KCA concept is that Kyverno is a Kubernetes-native admission controller using CRDs. The most common misconception is confusing Kyverno's architecture with OPA/Gatekeeper (which requires Rego) or other technologies like eBPF-based tools. Kyverno policies are plain YAML CRDs — no separate policy language needed.",
+      "references": [],
+      "misconceptionTargeted": "Kyverno가 OPA/Gatekeeper와 동일한 아키텍처"
+    },
+    {
+      "id": "KCA-002",
+      "domain": "Fundamentals of Kyverno",
+      "subtopic": "Policies, rules, and YAML manifests",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Audit mode admits requests and records violations in PolicyReport/ClusterPolicyReport resources. Distractors cover common misconceptions (Enforce behavior, post-admission deletion, manual approval). Well-structured scenario. Scores: accuracy=5, distractor=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "A security engineer creates a Kyverno ClusterPolicy with validationFailureAction set to 'Audit'. A developer then submits a Deployment that violates the policy. What happens to the Deployment?",
+      "options": [
+        "The Deployment is rejected by the admission webhook, and the developer receives an error message explaining the policy violation.",
+        "The Deployment is admitted and created successfully. The violation is recorded in a PolicyReport resource but the request is not blocked.",
+        "The Deployment is admitted but immediately deleted by Kyverno's background controller after creation.",
+        "The Deployment is queued in a pending state until a cluster administrator manually approves the violation."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This describes 'Enforce' mode behavior. In 'Audit' mode, Kyverno does not block requests.",
+        "Correct. When validationFailureAction is set to 'Audit', Kyverno allows the request through but records the violation in a PolicyReport (or ClusterPolicyReport for cluster-scoped resources). This enables teams to observe policy compliance without disrupting workloads — commonly used when rolling out new policies.",
+        "Incorrect. Kyverno does not delete resources post-admission in audit mode. The background controller scans existing resources and generates reports, but does not delete anything.",
+        "Incorrect. Kyverno has no manual approval queue mechanism. Policies are evaluated synchronously during admission — they either enforce (block) or audit (report)."
+      ],
+      "overall_explanation": "Understanding the difference between Enforce and Audit modes is critical for KCA. Audit mode allows requests but generates PolicyReports, making it safe for progressive policy rollout. A common misconception is that Audit mode still blocks requests — it does not. The progression path is typically: Audit (observe) → Enforce (block).",
+      "references": [],
+      "misconceptionTargeted": "Kyverno가 audit 모드에서도 요청을 차단한다고 생각"
+    },
+    {
+      "id": "KCA-003",
+      "domain": "Installation, Configuration, and Upgrades",
+      "subtopic": "Helm-based installation",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "REVISED: Updated Helm value paths to match kyverno/kyverno chart v3.x. In v3.x, replica count is 'admissionController.replicas' and webhook failurePolicy is configured via 'admissionController.webhookConfiguration.failurePolicy'. Scores: accuracy=5, distractor=4, style=5, difficulty=4, ambiguity=5.",
+      "question": "A platform team wants to install Kyverno v3.x in high availability mode with 3 replicas and webhook failure policy set to 'Ignore' so that cluster operations continue if Kyverno is temporarily unavailable. Which Helm install command correctly achieves this?",
+      "options": [
+        "helm install kyverno kyverno/kyverno -n kyverno --create-namespace \\\n  --set admissionController.replicas=3 \\\n  --set admissionController.webhookConfiguration.failurePolicy=Ignore",
+        "helm install kyverno kyverno/kyverno -n kyverno --create-namespace \\\n  --set replicas=3 \\\n  --set webhook.failPolicy=skip",
+        "helm install kyverno kyverno/kyverno -n kyverno --create-namespace \\\n  --set replicaCount=3 \\\n  --set webhookConfiguration.failurePolicy=Ignore",
+        "helm install kyverno kyverno/kyverno -n kyverno --create-namespace \\\n  --set highAvailability.enabled=true \\\n  --set highAvailability.replicas=3 \\\n  --set failurePolicy=Ignore"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. In the Kyverno Helm chart v3.x, 'admissionController.replicas' sets the number of admission controller pod replicas, and 'admissionController.webhookConfiguration.failurePolicy' configures the webhook behavior when Kyverno is unavailable. Setting failurePolicy to 'Ignore' ensures API requests proceed even if Kyverno is down, preventing cluster lockout.",
+        "Incorrect. The values 'replicas' and 'webhook.failPolicy=skip' are fabricated. The correct Helm values are 'admissionController.replicas' and 'admissionController.webhookConfiguration.failurePolicy'. The valid failurePolicy values are 'Fail' or 'Ignore', not 'skip'.",
+        "Incorrect. 'replicaCount' was the legacy top-level key in older chart versions. In the v3.x chart, the correct path is 'admissionController.replicas'. The 'webhookConfiguration.failurePolicy' path is also missing the 'admissionController' prefix.",
+        "Incorrect. There is no 'highAvailability.enabled' toggle in the Kyverno Helm chart. HA is achieved by setting admissionController.replicas > 1. The top-level 'failurePolicy' is also not a valid Helm value path."
+      ],
+      "overall_explanation": "Installing Kyverno with HA and proper webhook failure policy is a key Installation topic. The failurePolicy setting is critical: 'Fail' (default) blocks all requests if Kyverno is unavailable (safer but can cause cluster lockout), while 'Ignore' allows requests through (prevents lockout but temporarily bypasses policy). In Kyverno v3.x, the chart splits components (admissionController, backgroundController, etc.) into separate sections with their own replica and configuration settings.",
+      "references": [],
+      "misconceptionTargeted": "Kyverno Helm chart 값 경로 혼동"
+    },
+    {
+      "id": "KCA-004",
+      "domain": "Installation, Configuration, and Upgrades",
+      "subtopic": "Configuring RBAC, roles, and permissions",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Kyverno's service account needs 'create' RBAC permissions on target resources for generate policies. The explanation correctly notes that the default Helm chart ClusterRoles may need extension for custom generate targets. Straightforward fill-in-the-blank. Scores: accuracy=5, distractor=N/A (fill_blank), style=4, difficulty=5, ambiguity=5.",
+      "question": "Kyverno requires a ClusterRole with permissions to watch and modify resources. When a generate policy needs to create ConfigMaps in target namespaces, Kyverno's service account must have ________ permissions on ConfigMap resources in those namespaces.",
+      "answer": "create",
+      "acceptableAnswers": ["create", "Create", "create permission", "create permissions", "create access"],
+      "explanation": "Kyverno's generate rules create new resources in response to triggers (e.g., creating a ConfigMap when a new Namespace is created). For this to work, Kyverno's service account needs RBAC 'create' permissions on the target resource kind in the relevant namespaces. Without this, generate policies will fail with RBAC errors. The Kyverno Helm chart installs default ClusterRoles, but custom generate policies targeting non-standard resources may require additional RBAC configuration.",
+      "references": [],
+      "misconceptionTargeted": "Kyverno generate 정책의 RBAC 요구사항 미인지"
+    },
+    {
+      "id": "KCA-005",
+      "domain": "Kyverno CLI",
+      "subtopic": "CLI commands: apply, test, jp",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. 'kyverno apply' is the correct command for testing policies against resource manifests locally. The explanation correctly distinguishes apply (single evaluation), test (structured test suites), and jp (JMESPath testing). Scores: accuracy=5, distractor=N/A (fill_blank), style=4, difficulty=4, ambiguity=5.",
+      "question": "To test Kyverno policies locally against resource manifests without a running cluster, you use the command: kyverno ________ --policy policy.yaml --resource deployment.yaml",
+      "answer": "apply",
+      "acceptableAnswers": ["apply", "Apply"],
+      "explanation": "The 'kyverno apply' command evaluates policies against resource manifests locally, without requiring a running Kubernetes cluster. This is essential for CI/CD integration and local development. The command validates, mutates, and generates resources based on the provided policies and outputs results to stdout. Other CLI commands include 'kyverno test' (for structured test suites with assertions) and 'kyverno jp' (for testing JMESPath expressions used in Kyverno policies).",
+      "references": [],
+      "misconceptionTargeted": "Kyverno CLI apply vs test 명령어 혼동"
+    },
+    {
+      "id": "KCA-006",
+      "domain": "Writing Policies",
+      "subtopic": "Validation policies",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. The correct answer uses apiVersion: kyverno.io/v1, ClusterPolicy kind, validate rule with pattern '?*' for non-empty label matching. Distractors cover key misconceptions: mutate vs validate confusion (option B has invalid fields under mutate), deny condition pitfall with absent labels (option C), and ClusterPolicy vs Policy scope (option D). YAML structures are syntactically correct. Scores: accuracy=5, distractor=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "You need to write a Kyverno ClusterPolicy that requires all Pods to have the label 'team' set. Which policy definition correctly enforces this requirement?",
+      "options": [
+        "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: require-team-label\nspec:\n  validationFailureAction: Enforce\n  rules:\n    - name: check-team-label\n      match:\n        any:\n          - resources:\n              kinds:\n                - Pod\n      validate:\n        message: \"The label 'team' is required.\"\n        pattern:\n          metadata:\n            labels:\n              team: \"?*\"",
+        "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: require-team-label\nspec:\n  validationFailureAction: Enforce\n  rules:\n    - name: check-team-label\n      match:\n        any:\n          - resources:\n              kinds:\n                - Pod\n      mutate:\n        message: \"The label 'team' is required.\"\n        pattern:\n          metadata:\n            labels:\n              team: \"?*\"",
+        "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: require-team-label\nspec:\n  validationFailureAction: Enforce\n  rules:\n    - name: check-team-label\n      match:\n        any:\n          - resources:\n              kinds:\n                - Pod\n      validate:\n        deny:\n          conditions:\n            - key: \"{{ request.object.metadata.labels.team }}\"\n              operator: Equals\n              value: \"\"",
+        "apiVersion: kyverno.io/v1\nkind: Policy\nmetadata:\n  name: require-team-label\n  namespace: default\nspec:\n  validationFailureAction: Enforce\n  rules:\n    - name: check-team-label\n      match:\n        any:\n          - resources:\n              kinds:\n                - Pod\n      validate:\n        message: \"The label 'team' is required.\"\n        pattern:\n          metadata:\n            labels:\n              team: \"?*\""
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This ClusterPolicy uses a validate rule with the pattern '?*' (matches any non-empty string) on metadata.labels.team. The match block targets all Pods cluster-wide. With validationFailureAction: Enforce, Pods without the 'team' label are rejected. The apiVersion kyverno.io/v1 and ClusterPolicy kind are correct for cluster-wide enforcement.",
+        "Incorrect. This uses a 'mutate' block instead of 'validate'. Mutation rules modify resources — they do not reject them for missing labels. Additionally, the 'message' and 'pattern' fields are not valid under a mutate block.",
+        "Incorrect. While deny conditions can work, this specific condition checks if the label value equals an empty string. It would not catch Pods where the label is entirely absent (undefined is not the same as empty string). The pattern approach with '?*' is the standard way to require a non-empty label.",
+        "Incorrect. This uses 'Policy' (namespace-scoped) instead of 'ClusterPolicy'. A namespace-scoped Policy only applies to the 'default' namespace, not all Pods cluster-wide as required."
+      ],
+      "overall_explanation": "Writing validation policies with pattern matching is a core KCA skill. The pattern '?*' is Kyverno's wildcard for 'any non-empty string', commonly used to require labels. Key distinctions: (1) validate vs mutate are separate rule types, (2) pattern matching vs deny conditions serve different use cases, (3) ClusterPolicy (cluster-wide) vs Policy (namespace-scoped) must match the enforcement scope.",
+      "references": [],
+      "misconceptionTargeted": "validate와 mutate 정책을 같은 rule에서 혼용"
+    },
+    {
+      "id": "KCA-007",
+      "domain": "Writing Policies",
+      "subtopic": "Mutation policies",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": "REVISED: Fixed option B to use the conditional anchor '+(resources)' for 'add if not present' semantics instead of the invalid [*] wildcard. Clarified that patchStrategicMerge uses merge keys (container name) and conditional anchors to avoid overwriting existing values. Scores: accuracy=5, distractor=4, style=5, difficulty=4, ambiguity=5.",
+      "question": "A platform team wants every new Deployment in the 'production' namespace to automatically receive a resource limit of 512Mi memory if none is specified. A junior engineer writes a ClusterPolicy with a validate rule that checks for the memory limit and rejects Deployments without it. The team lead argues this approach is too disruptive and wants non-compliant Deployments to be automatically fixed instead of rejected. Which policy type and approach should be used?",
+      "options": [
+        "Keep the validate rule but change validationFailureAction to 'Audit' so developers see warnings but Deployments are not rejected.",
+        "Replace the validate rule with a mutate rule using a patchStrategicMerge with a conditional anchor '+(resources)' to add default memory limits only when the resources field is absent. Scope the policy to the 'production' namespace.",
+        "Use a generate rule to create a LimitRange resource in the 'production' namespace that sets default memory limits for all containers.",
+        "Add a mutate block inside the existing validate rule so that Kyverno first attempts mutation and falls back to validation if mutation fails."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Audit mode would stop rejecting Deployments but would not automatically add the missing memory limit. The team lead wants automatic remediation, not just observability.",
+        "Correct. A mutate rule with patchStrategicMerge is the correct approach to automatically inject default resource limits. The conditional anchor '+(resources)' ensures the mutation only applies when the resources field is absent, preserving any existing resource limits. patchStrategicMerge merges into the containers array using the container name as the merge key. By scoping the policy to the 'production' namespace, the mutation only targets the intended workloads.",
+        "Incorrect. While a LimitRange can set default limits, the question asks for a Kyverno policy solution. Moreover, a generate rule would create a LimitRange once, but this is an indirect approach. The mutate rule directly modifies each Deployment at admission time, which is more precise and auditable.",
+        "Incorrect. Validate and mutate cannot be combined in the same rule. They must be separate rules within a policy. Kyverno processes mutate rules before validate rules, so the correct approach is to have a mutate rule that adds defaults and optionally a separate validate rule that catches remaining violations."
+      ],
+      "overall_explanation": "Mutate rules are the Kyverno mechanism for automatically modifying resources at admission time. The key misconception tested here is trying to combine validate and mutate in the same rule — they must be separate. Kyverno's processing order is: mutate → validate → generate, so mutations are applied before validation checks run.",
+      "references": [],
+      "misconceptionTargeted": "validate와 mutate 정책을 같은 rule에서 혼용"
+    },
+    {
+      "id": "KCA-008",
+      "domain": "Writing Policies",
+      "subtopic": "Generation policies",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. synchronize: true keeps generated resources in sync and recreates them if deleted. synchronize: false is fire-and-forget. The distinction between synchronize and generateExisting is correctly explained. All distractors target real misconceptions. Scores: accuracy=5, distractor=5, style=4, difficulty=5, ambiguity=5.",
+      "question": "A cluster administrator creates a Kyverno generate policy that automatically creates a NetworkPolicy in every new Namespace. The administrator later deletes the generated NetworkPolicy from one Namespace, expecting it to stay deleted. However, the NetworkPolicy reappears. Which configuration controls this behavior?",
+      "options": [
+        "The generate rule has 'synchronize: true', which keeps the generated resource in sync with the policy. Kyverno recreates the NetworkPolicy because synchronization is active. Setting 'synchronize: false' will allow manual deletion to persist.",
+        "Kyverno's background controller periodically rescans all Namespaces and regenerates missing resources regardless of any configuration. This behavior cannot be disabled.",
+        "The 'generateExisting: true' flag causes Kyverno to continuously regenerate resources for all existing Namespaces. Removing this flag will stop the recreation.",
+        "The Namespace has an annotation 'kyverno.io/generate=always' that forces regeneration. Removing this annotation will prevent the NetworkPolicy from being recreated."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. When 'synchronize: true' is set in a generate rule, Kyverno maintains a link between the policy and the generated resource. If the generated resource is modified or deleted, Kyverno recreates it to match the policy definition. Setting 'synchronize: false' means Kyverno generates the resource once (fire-and-forget) and does not manage its lifecycle afterward.",
+        "Incorrect. Kyverno's background controller does scan existing resources, but it does not unconditionally regenerate deleted resources. The synchronize flag explicitly controls whether generated resources are kept in sync.",
+        "Incorrect. 'generateExisting' controls whether the generate rule applies retroactively to already-existing trigger resources (Namespaces in this case), not whether it continuously regenerates deleted resources. The synchronize flag is the correct control.",
+        "Incorrect. There is no 'kyverno.io/generate=always' annotation. Kyverno does add annotations to track generated resources (e.g., for synchronization), but the behavior is controlled by the policy's 'synchronize' field, not by resource annotations."
+      ],
+      "overall_explanation": "The synchronize flag in Kyverno generate rules is a critical concept. With synchronize: true, Kyverno actively reconciles the generated resource — deletion or modification triggers recreation. With synchronize: false, it is fire-and-forget. A common misconception is assuming generated resources are always automatically cleaned up or always regenerated, when in fact this behavior is explicitly configurable.",
+      "references": [],
+      "misconceptionTargeted": "generate 정책이 원본 리소스 삭제 시 자동 정리된다고 가정"
+    },
+    {
+      "id": "KCA-009",
+      "domain": "Writing Policies",
+      "subtopic": "Compliance policy patterns",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "REVISED: Converted from trivial fill_blank to MCQ testing foreach with image validation across all containers. Downgraded from 'advanced' to 'intermediate'. Changed style to yaml_config_style to match YAML policy content. Scores: accuracy=5, distractor=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "A Kyverno policy must reject any Pod where ANY container image does not start with 'registry.company.com/'. The policy must check all containers, initContainers, and ephemeralContainers. Which approach correctly implements this?",
+      "options": [
+        "Use a validate rule with a deny condition checking request.object.spec.containers.0.image — this automatically checks all containers.",
+        "Use a validate rule with a 'foreach' loop over request.object.spec.[containers, initContainers, ephemeralContainers][] and validate each element's image field against the registry pattern.",
+        "Use a validate rule with a pattern match on spec.containers[*].image: 'registry.company.com/*' — the [*] wildcard checks all containers including initContainers.",
+        "Use a mutate rule to rewrite all non-compliant image references to use registry.company.com/ prefix."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Checking only containers.0.image examines only the first container, ignoring additional containers, initContainers, and ephemeralContainers. A Pod with a compliant first container but a non-compliant sidecar would pass this check.",
+        "Correct. The 'foreach' loop iterates over all container types using a JMESPath expression that combines containers, initContainers, and ephemeralContainers arrays. Each element's image is validated against the registry pattern. This ensures comprehensive coverage — no container can bypass the registry restriction regardless of its position or type.",
+        "Incorrect. The pattern match on spec.containers[*].image only checks the containers array. It does not cover initContainers or ephemeralContainers, which could be used to run untrusted images. Additionally, pattern matching with wildcards does not support the 'starts with' semantic needed here.",
+        "Incorrect. The requirement is to reject non-compliant Pods, not to silently rewrite their images. Mutating images without developer awareness could cause unexpected behavior and masks policy violations."
+      ],
+      "overall_explanation": "Image registry restriction policies must cover all container types in a Pod spec: containers, initContainers, and ephemeralContainers. Using 'foreach' with a JMESPath expression that combines all three arrays ensures no container bypasses the check. Checking only the first container or only the main containers array leaves security gaps that attackers can exploit via initContainers or ephemeralContainers.",
+      "references": [],
+      "misconceptionTargeted": "JMESPath 표현식에서 Kubernetes 리소스 경로 혼동"
+    },
+    {
+      "id": "KCA-010",
+      "domain": "Applying Policies",
+      "subtopic": "Resource selection and targeting",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. The 'match' block is the correct term for resource selection in Kyverno rules, supporting any/all conditions with kinds, names, namespaces, and selectors. Clean terminology recall question. Scores: accuracy=5, distractor=N/A, style=5, difficulty=5, ambiguity=5.",
+      "question": "In a Kyverno policy rule, the ________ block specifies which Kubernetes resources the rule applies to, using criteria such as resource kinds, names, namespaces, and label selectors.",
+      "answer": "match",
+      "acceptableAnswers": ["match", "Match", "match block", "match statement"],
+      "explanation": "The 'match' block in a Kyverno rule defines the selection criteria for which resources the rule applies to. It supports 'any' (OR logic) and 'all' (AND logic) conditions with resource kinds, names, namespaces, label selectors, and annotations. The complementary 'exclude' block can be used to exempt specific resources from the rule. Correct use of match/exclude is fundamental to applying policies to the right targets.",
+      "references": [],
+      "misconceptionTargeted": "match 블록과 exclude 블록 역할 혼동"
+    },
+    {
+      "id": "KCA-011",
+      "domain": "Applying Policies",
+      "subtopic": "Policy troubleshooting",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "REVISED: Fixed option C to remove the false claim about 'kyverno.io/' prefix convention. Replaced with a more nuanced distractor about the rejection coming from another admission controller. Updated option B to include PolicyReport checking. Scores: accuracy=5, distractor=5, style=5, difficulty=4, ambiguity=5.",
+      "question": "A developer reports that their Deployment is being rejected with a Kyverno policy violation, but the cluster administrator cannot find any ClusterPolicy or Policy that matches the Deployment's namespace and labels. The administrator runs 'kubectl get clusterpolicies' and 'kubectl get policies -n app-team' but sees no relevant policies. What is the most likely cause and how should the administrator investigate further?",
+      "options": [
+        "Kyverno caches policies in memory and may be enforcing a deleted policy. Restart all Kyverno pods to clear the cache.",
+        "Check for policies in other namespaces using 'kubectl get policies -A', review ClusterPolicies with broad 'any' match conditions, and inspect 'kubectl get policyreport -n app-team' to identify which policy generated the violation.",
+        "The rejection is likely from another admission controller (e.g., OPA/Gatekeeper, a custom webhook). Read the full error message body to identify whether it references a Kyverno policy name and rule name.",
+        "Kyverno only shows policies to users with cluster-admin permissions. The administrator should check their RBAC role and escalate to a higher-privileged account."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Kyverno watches policies via informers and reflects changes immediately when policies are created or deleted. Restarting pods is not necessary to clear stale policy state.",
+        "Correct. The most likely cause is a ClusterPolicy with a broad match condition (e.g., matching all Pods or Deployments across the cluster) that the administrator overlooked. Using 'kubectl get policies -A' reveals namespace-scoped policies in all namespaces. PolicyReports show which specific policy and rule caused the violation. ClusterPolicies with 'any' match conditions on common resource kinds can unexpectedly match resources in any namespace.",
+        "Incorrect. While other admission controllers can reject requests, the administrator should first read the full error message body. Kyverno rejection messages include the policy name and rule name in the message text. If the error message references a Kyverno policy, the investigation should focus on finding that specific policy across all namespaces and cluster scope.",
+        "Incorrect. Kyverno policies are standard Kubernetes CRDs visible to any user with the appropriate RBAC read permissions. Cluster-admin is not required to list policies."
+      ],
+      "overall_explanation": "Troubleshooting Kyverno policy enforcement requires systematic investigation: (1) check all ClusterPolicies and namespace-scoped Policies across all namespaces, (2) examine match conditions for broad selectors, (3) read PolicyReports for violation details, and (4) check the full error message from the admission webhook response.",
+      "references": [],
+      "misconceptionTargeted": "ClusterPolicy의 broad match가 예상치 못한 리소스에 적용"
+    },
+    {
+      "id": "KCA-012",
+      "domain": "Policy Management",
+      "subtopic": "Policy lifecycle management",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. This is basic terminology recall of the Audit -> Enforce lifecycle, which is foundational KCA knowledge. Scores: accuracy=5, distractor=N/A, style=5, difficulty=5, ambiguity=5.",
+      "question": "When transitioning a Kyverno policy from observation to active blocking, the administrator changes the validationFailureAction field from '________' to 'Enforce'.",
+      "answer": "Audit",
+      "acceptableAnswers": ["Audit", "audit", "AUDIT"],
+      "explanation": "Kyverno's validationFailureAction field controls whether policy violations block requests ('Enforce') or only generate reports ('Audit'). The standard lifecycle for production policy rollout is: (1) deploy with 'Audit' to observe violations without disruption, (2) review PolicyReports to verify no false positives, (3) switch to 'Enforce' to actively block violations. This progressive rollout pattern is a best practice for policy management and a key KCA topic. The field can also be overridden per-namespace using validationFailureActionOverrides.",
+      "references": [],
+      "misconceptionTargeted": "Audit → Enforce 전환 시나리오"
+    }
+  ]
+}

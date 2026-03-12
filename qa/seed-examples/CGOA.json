@@ -1,0 +1,369 @@
+{
+  "exam": "CGOA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "CGOA-001",
+      "domain": "GitOps Principles",
+      "subtopic": "Four GitOps principles in practice",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate. Option B states 'in-cluster agent' but OpenGitOps spec says 'software agents' which may also run externally. However, the answer remains clearly correct and the distinction is minor for foundational difficulty. Scores: accuracy=4, distractors=5, style=4, difficulty=5, ambiguity=5.",
+      "question": "A colleague claims their team practices GitOps because they store Kubernetes manifests in Git and their CI pipeline runs 'kubectl apply' to deploy changes whenever a merge occurs. Which assessment is most accurate?",
+      "options": [
+        "This is GitOps because the desired state is stored in Git and deployments are automated.",
+        "This is not GitOps because it uses a push-based model; GitOps requires an in-cluster agent that pulls desired state and continuously reconciles.",
+        "This is GitOps as long as the pipeline also performs drift detection after deployment.",
+        "This is not GitOps because Git is only suitable for application code, not infrastructure manifests."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Storing manifests in Git and automating deployment is necessary but not sufficient. GitOps requires all four principles: declarative, versioned/immutable, pulled automatically, and continuously reconciled. A CI pipeline pushing changes does not satisfy the 'pulled automatically' principle.",
+        "Correct. GitOps mandates that a software agent automatically pulls the desired state from the state store and continuously reconciles the actual state to match. A CI pipeline that pushes via 'kubectl apply' is a push-based CD model, not GitOps.",
+        "Incorrect. Even with drift detection added, a push-based pipeline does not become GitOps. The reconciliation agent must pull desired state, not receive it via push. Drift detection alone does not fulfill the pull model requirement.",
+        "Incorrect. Git is explicitly the recommended state store for GitOps, suitable for both application and infrastructure manifests. The issue is the deployment model, not the content stored in Git."
+      ],
+      "overall_explanation": "A common misconception is that 'Git + CI/CD = GitOps'. The OpenGitOps principles require four properties: (1) declarative, (2) versioned and immutable, (3) pulled automatically by agents, and (4) continuously reconciled. Push-based CI/CD pipelines satisfy only the first two. True GitOps requires an in-cluster or external agent (e.g., ArgoCD, Flux) that continuously pulls and reconciles.",
+      "references": [
+        "https://opengitops.dev/",
+        "https://www.gitops.tech/"
+      ],
+      "misconceptionTargeted": "GitOps = Git + CI/CD"
+    },
+    {
+      "id": "CGOA-002",
+      "domain": "GitOps Principles",
+      "subtopic": "Continuously Reconciled (drift detection and correction)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Excellent scenario question. Correctly tests continuous reconciliation principle. All distractors are plausible and distinctly wrong. Option C (reverse sync) is an especially well-crafted distractor. misconceptionTargeted should be updated from 'push-based deployment도 GitOps' to 'drift가 발생하면 Git을 업데이트해야 한다' for better alignment. Scores: accuracy=5, distractors=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "A platform engineer notices that a production Kubernetes cluster has configuration that differs from what is defined in the Git repository. An operator had manually scaled a Deployment from 3 to 5 replicas using 'kubectl scale'. In a properly configured GitOps environment with continuous reconciliation enabled, what should happen next?",
+      "options": [
+        "The GitOps agent detects the drift and alerts the team, but preserves the manual change until someone updates Git.",
+        "The GitOps agent detects the drift and automatically reverts the replica count back to 3, matching the desired state in Git.",
+        "The GitOps agent updates the Git repository to reflect the new replica count of 5, synchronizing Git with the live state.",
+        "The GitOps agent ignores the change because scaling operations are outside its reconciliation scope."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While alerting is a valid feature, continuous reconciliation means the agent actively corrects drift, not just reports it. Alert-only mode contradicts the 'continuously reconciled' principle.",
+        "Correct. Continuous reconciliation means the agent continuously compares actual state against desired state in Git, and corrects any drift. Since Git declares 3 replicas, the agent reverts the manual change. Git is the single source of truth.",
+        "Incorrect. This describes a reverse sync (live-to-Git), which violates the GitOps principle that Git is the single source of truth. Changes must flow from Git to the cluster, never the reverse direction automatically.",
+        "Incorrect. Scaling is a standard Kubernetes operation that falls within reconciliation scope. GitOps agents reconcile the full resource specification defined in Git, including replica counts."
+      ],
+      "overall_explanation": "The 'continuously reconciled' principle means the GitOps agent treats Git as the single source of truth and actively corrects any deviation (drift) in the live environment. Manual changes to the cluster are considered drift and are automatically reverted. To make the change permanent, the operator must update the Git repository, which the agent then pulls and applies.",
+      "references": [
+        "https://opengitops.dev/",
+        "https://www.gitops.tech/"
+      ],
+      "misconceptionTargeted": "drift 발생 시 Git을 업데이트해야 한다"
+    },
+    {
+      "id": "CGOA-003",
+      "domain": "GitOps Principles",
+      "subtopic": "Declarative (infrastructure and apps as code)",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Clean fill-blank. The surrounding context (listing principles 2-4 explicitly, plus 'what vs how' hint) makes 'declarative' the only defensible answer. Unambiguous. Scores: accuracy=5, distractors=N/A, style=4, difficulty=5, ambiguity=5.",
+      "question": "The four OpenGitOps principles state that a GitOps-managed system must be: (1) __________, (2) versioned and immutable, (3) pulled automatically, and (4) continuously reconciled. The first principle means the entire desired state of the system is expressed as data, describing 'what' the system should look like rather than 'how' to achieve it.",
+      "answer": "declarative",
+      "acceptableAnswers": ["declarative", "Declarative"],
+      "explanation": "The first OpenGitOps principle is 'Declarative'. A system managed by GitOps must have its desired state expressed declaratively, meaning you describe the end result (what) rather than the procedural steps (how). This contrasts with imperative approaches where you issue sequential commands. Declarative descriptions enable reconciliation because agents can compare the declared state against actual state and correct any drift.",
+      "references": [
+        "https://opengitops.dev/"
+      ],
+      "misconceptionTargeted": "imperative 접근을 GitOps로 포장"
+    },
+    {
+      "id": "CGOA-004",
+      "domain": "GitOps Terminology",
+      "subtopic": "State drift",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Revised: added scenario context, fixed misconceptionTargeted. Scores: accuracy=5, distractors=4, style=5, difficulty=4, ambiguity=5.",
+      "question": "After a weekend deployment, a team notices their staging cluster running containers with different image tags than what their Git manifests specify. In GitOps, which term describes the condition where the actual state of a running system no longer matches the desired state declared in the state store?",
+      "options": [
+        "State reconciliation",
+        "State drift",
+        "Continuous deployment",
+        "Feedback loop"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. State reconciliation is the process of bringing actual state back into alignment with desired state. It is the remedy for drift, not the condition itself.",
+        "Correct. State drift occurs when the actual (live) state of the system diverges from the desired state declared in the state store (Git). This can happen through manual changes, external processes, or failed deployments.",
+        "Incorrect. Continuous deployment refers to the automated process of deploying changes to a system. It is a practice, not a condition describing state divergence.",
+        "Incorrect. A feedback loop is the mechanism that provides information about the actual state back to the system or operators. It helps detect drift but is not the drift condition itself."
+      ],
+      "overall_explanation": "State drift is a core GitOps concept. It occurs whenever the live system's state deviates from the desired state in Git. Common causes include manual 'kubectl' commands, external automation modifying resources, or partial deployment failures. GitOps addresses drift through continuous reconciliation, where agents detect and correct the divergence automatically.",
+      "references": [],
+      "misconceptionTargeted": "reconciliation과 drift 개념 혼동"
+    },
+    {
+      "id": "CGOA-005",
+      "domain": "GitOps Terminology",
+      "subtopic": "State store (Git repository)",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Revised: added 'desired state store' to acceptableAnswers, moved 'In practice...' to explanation, question now ends with 'is called the __________.' Scores: accuracy=5, distractors=N/A, style=5, difficulty=4, ambiguity=5.",
+      "question": "In the OpenGitOps specification, the system that holds the desired state declarations and provides versioning, immutability, and an audit trail is called the __________.",
+      "answer": "state store",
+      "acceptableAnswers": ["state store", "State Store", "State store", "desired state store", "Desired State Store"],
+      "explanation": "The state store is the GitOps term for the system that holds the desired state of the managed system. It must support versioning and immutability so that every change is recorded and can be audited or rolled back. In practice, this is most commonly implemented using a Git repository. While Git is the most common implementation (hence 'Git' in GitOps), the OpenGitOps specification allows other systems that meet these requirements. The state store serves as the single source of truth that reconciliation agents pull from.",
+      "references": [],
+      "misconceptionTargeted": "GitOps = Git + CI/CD"
+    },
+    {
+      "id": "CGOA-006",
+      "domain": "GitOps Patterns",
+      "subtopic": "Deployment strategies (blue-green, canary, progressive)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Well-constructed scenario. Gradual traffic percentages (10/30/100) and automated rollback clearly point to canary+progressive delivery. Each option includes a concise description that helps distinguish strategies without giving away the answer. Good distractor differentiation. Scores: accuracy=5, distractors=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "A team wants to deploy a new version of their service with minimal risk. Their plan is to run the new version alongside the old version, gradually shifting 10%, then 30%, then 100% of traffic to the new version while monitoring error rates. If errors exceed a threshold at any stage, traffic should automatically shift back to the old version. Which deployment strategy does this describe?",
+      "options": [
+        "Blue-green deployment: two identical environments with instant traffic switch",
+        "Canary deployment with progressive delivery: gradual traffic shifting with automated analysis and rollback",
+        "Rolling update: incrementally replacing old pods with new pods one at a time",
+        "Recreate strategy: terminating all old pods before starting new pods"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Blue-green deployment maintains two full environments and switches all traffic at once (0% to 100%). It does not involve gradual traffic percentages like 10% or 30%. Rollback is achieved by switching back to the original environment.",
+        "Correct. This describes canary deployment with progressive delivery. Traffic is gradually shifted in defined increments (10% → 30% → 100%), with automated analysis at each stage. If metrics exceed thresholds, traffic automatically rolls back. This requires tools like Argo Rollouts or Flagger on top of basic GitOps reconcilers.",
+        "Incorrect. A rolling update replaces pod instances incrementally but does not provide fine-grained traffic percentage control or automated metric-based rollback. It operates at the pod replacement level, not at the traffic routing level.",
+        "Incorrect. The recreate strategy terminates all existing pods before creating new ones, causing downtime. It provides no gradual rollout or traffic control capabilities."
+      ],
+      "overall_explanation": "Canary deployment with progressive delivery combines gradual traffic shifting with automated analysis gates. Unlike blue-green (instant full switch) or rolling updates (pod-level replacement), canary operates at the traffic routing level with configurable percentages. A common misconception is confusing canary with blue-green; the key differentiator is gradual vs. instant traffic switching. Progressive delivery adds automation (metrics analysis, automatic promotion/rollback) on top of canary.",
+      "references": [
+        "https://www.gitops.tech/",
+        "https://opengitops.dev/"
+      ],
+      "misconceptionTargeted": "canary와 blue-green이 같은 패턴"
+    },
+    {
+      "id": "CGOA-007",
+      "domain": "GitOps Patterns",
+      "subtopic": "Pull vs Event-driven approaches",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Clean and unambiguous. The contrast with 'event-driven' in the same sentence makes 'pull' the only defensible answer. acceptableAnswers correctly includes 'pull-based' variant. Difficulty is appropriate for intermediate -- requires understanding the pull vs event-driven distinction beyond basic push/pull. Scores: accuracy=5, distractors=N/A, style=5, difficulty=4, ambiguity=5.",
+      "question": "In GitOps architecture, a reconciliation engine that runs inside or alongside the target cluster and periodically checks the state store for changes operates on the __________ model. This contrasts with event-driven approaches where an external system triggers deployments when changes are detected.",
+      "answer": "pull",
+      "acceptableAnswers": ["pull", "Pull", "pull-based", "Pull-based"],
+      "explanation": "The pull model is fundamental to GitOps. In this model, an agent running in or near the target environment continuously (or periodically) pulls the desired state from the state store and compares it to the actual state. If drift is detected, the agent reconciles. This is the model used by ArgoCD and Flux. The pull model is preferred in GitOps because: (1) the cluster does not need to expose APIs to external CI systems, improving security; (2) the agent can detect and correct drift regardless of what caused it; (3) reconciliation continues even if the CI system is unavailable.",
+      "references": [
+        "https://opengitops.dev/",
+        "https://www.gitops.tech/"
+      ],
+      "misconceptionTargeted": "push-based deployment도 GitOps"
+    },
+    {
+      "id": "CGOA-008",
+      "domain": "Related Practices",
+      "subtopic": "CI vs CD vs GitOps",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Strong question testing the CI/CD boundary in GitOps. The scenario is realistic (team migrating from push-based CI/CD). All four options represent distinct mental models and each distractor targets a specific misconception. Option D (agent builds artifacts) is particularly good at catching the 'GitOps does everything' misconception. Scores: accuracy=5, distractors=5, style=5, difficulty=5, ambiguity=5.",
+      "question": "A DevOps team is redesigning their delivery pipeline. Currently, their CI system builds container images and then directly deploys them to Kubernetes via 'kubectl apply' in the pipeline script. They want to adopt GitOps. Which change most accurately describes the boundary between CI and CD in a GitOps workflow?",
+      "options": [
+        "CI builds and tests artifacts, then pushes them directly to the cluster; CD monitors the cluster for failures and rolls back.",
+        "CI builds and tests artifacts, then updates the desired state in Git (e.g., image tag in manifests); a GitOps agent handles CD by pulling and reconciling the new desired state.",
+        "CI and CD are merged into a single pipeline that both builds artifacts and deploys them, with Git used only for audit logging.",
+        "CI is eliminated entirely; the GitOps agent watches source code repositories, builds artifacts, and deploys them."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This describes a traditional push-based CD model, not GitOps. The CI system should not have direct access to deploy to the cluster. In GitOps, deployment is handled by the reconciliation agent, not the CI pipeline.",
+        "Correct. In a GitOps workflow, CI and CD have a clear separation. CI is responsible for building, testing, and producing artifacts (container images). The CI pipeline's final step updates the desired state in Git (e.g., updating an image tag). The GitOps agent (CD side) detects the Git change, pulls the new desired state, and reconciles the cluster.",
+        "Incorrect. GitOps explicitly separates CI from CD. Git is the single source of truth for desired state, not merely an audit log. Merging CI and CD into one pipeline contradicts the GitOps model where an agent independently reconciles.",
+        "Incorrect. GitOps agents (like ArgoCD, Flux) do not build artifacts. They reconcile desired state (manifests) against actual state. CI remains responsible for building and testing. Removing CI would eliminate build and test capabilities."
+      ],
+      "overall_explanation": "A key distinction in GitOps is the clear separation between CI and CD. CI handles everything up to artifact production and then updates the desired state declaration in Git (e.g., changing an image tag in a Kubernetes manifest). CD is handled entirely by the GitOps reconciliation agent, which pulls the updated desired state from Git and applies it to the target environment. This separation improves security (CI has no cluster credentials), reliability (agent reconciles even if CI is down), and auditability (every deployment is a Git commit).",
+      "references": [
+        "https://opengitops.dev/",
+        "https://www.gitops.tech/"
+      ],
+      "misconceptionTargeted": "CI와 CD 역할 혼동"
+    },
+    {
+      "id": "CGOA-009",
+      "domain": "Tooling",
+      "subtopic": "Reconciliation engines (ArgoCD, Flux)",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Technically accurate ArgoCD Application spec. syncPolicy.automated with prune:true and selfHeal:true is the correct configuration. Option B (manual key with prune/selfHeal sub-fields) is an excellent distractor — fabricated but plausible. Option C uses entirely fabricated field names that could fool someone unfamiliar with the CRD. Option D has valid syntax but wrong values (both false). All four options are clearly distinguishable. No ambiguity."
+      },
+      "question": "A platform team is onboarding their first application to ArgoCD. They want the agent to automatically sync changes from Git and prune resources that are no longer defined in the repository. Which ArgoCD Application spec correctly configures automated sync with pruning enabled?",
+      "options": [
+        "spec:\n  source:\n    repoURL: https://git.example.com/app.git\n    targetRevision: main\n    path: manifests\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: production\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true",
+        "spec:\n  source:\n    repoURL: https://git.example.com/app.git\n    targetRevision: main\n    path: manifests\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: production\n  syncPolicy:\n    manual:\n      prune: true\n      selfHeal: true",
+        "spec:\n  source:\n    repoURL: https://git.example.com/app.git\n    targetRevision: main\n    path: manifests\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: production\n  reconciliation:\n    mode: automatic\n    pruneOrphans: true",
+        "spec:\n  source:\n    repoURL: https://git.example.com/app.git\n    targetRevision: main\n    path: manifests\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: production\n  syncPolicy:\n    automated:\n      prune: false\n      selfHeal: false"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. ArgoCD's Application spec uses syncPolicy.automated with prune: true (removes resources deleted from Git) and selfHeal: true (reverts manual cluster changes). This is the standard configuration for fully automated GitOps reconciliation.",
+        "Incorrect. There is no 'manual' key under syncPolicy that accepts prune/selfHeal. Manual sync in ArgoCD means no syncPolicy.automated block is defined at all, requiring users to trigger sync via UI or CLI.",
+        "Incorrect. ArgoCD does not use a 'reconciliation' field in its Application spec. The correct field path is syncPolicy.automated. This option uses fabricated field names that do not exist in the ArgoCD CRD.",
+        "Incorrect. While the structure is valid ArgoCD syntax, prune: false and selfHeal: false defeat the stated requirements. Pruning is disabled (orphaned resources remain) and self-healing is disabled (manual drift is not corrected)."
+      ],
+      "overall_explanation": "ArgoCD uses a CRD-based model where each Application resource defines source (Git repo, path, revision), destination (cluster, namespace), and syncPolicy. The syncPolicy.automated block enables the pull-based reconciliation loop. Key sub-fields: prune (true = delete resources removed from Git), selfHeal (true = revert manual cluster changes). Without syncPolicy.automated, the Application requires manual sync triggers. This is fundamentally different from Flux, which uses separate CRDs (GitRepository, Kustomization) rather than a single Application CRD.",
+      "references": [
+        "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+        "https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/"
+      ],
+      "misconceptionTargeted": "ArgoCD와 Flux가 동일한 아키텍처"
+    },
+    {
+      "id": "CGOA-010",
+      "domain": "Tooling",
+      "subtopic": "Reconciliation engines (ArgoCD, Flux)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Excellent advanced question that tests nuanced understanding of Helm in GitOps context and the architectural differences between ArgoCD and Flux. The 'partially wrong' framing of the correct answer is well-crafted — it requires the test-taker to distinguish between Helm templates being declarative (true) and helm install/upgrade being push commands (true), while also knowing the ArgoCD vs Flux architectural difference for Helm handling. Option A is a strong distractor for those who conflate 'declarative templates' with 'GitOps-compatible workflow'. Option C (Flux cannot process Helm) is factually wrong and easily eliminated by experts. Option D (Go templates = imperative) tests a deeper misunderstanding. Genuinely harder than intermediate — requires multi-layered reasoning."
+      },
+      "question": "A team is evaluating ArgoCD and Flux for their GitOps platform. They currently manage 200+ microservices using Helm charts deployed via 'helm install' and 'helm upgrade' commands in CI pipelines. A senior engineer argues that since Helm charts are declarative YAML templates, they are already fully GitOps-compatible and either tool will work identically. Which statement most accurately addresses this claim?",
+      "options": [
+        "The claim is correct. Helm charts are declarative templates, so 'helm install/upgrade' from CI pipelines already satisfies GitOps principles. Both ArgoCD and Flux simply add a UI layer.",
+        "The claim is partially wrong. 'helm install/upgrade' are imperative commands that push state; GitOps requires the reconciliation agent to render and apply Helm charts via pull. Additionally, ArgoCD and Flux handle Helm differently — ArgoCD uses its built-in Helm templating, while Flux uses a HelmRelease CRD with a separate Helm controller.",
+        "The claim is correct about Helm being declarative, but wrong about the tools. ArgoCD supports Helm natively while Flux cannot process Helm charts at all.",
+        "The claim is entirely wrong. Helm charts are imperative because they use Go templates, making them incompatible with GitOps. The team must convert all charts to plain Kustomize overlays first."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While Helm charts contain declarative templates, the 'helm install/upgrade' commands are imperative push operations executed by CI. This violates the 'pulled automatically' GitOps principle. The tools provide reconciliation, not just a UI.",
+        "Correct. Helm templates are declarative in definition but 'helm install/upgrade' are imperative push commands — they do not satisfy the pull model. In GitOps, the agent must pull chart definitions and render them. ArgoCD handles Helm via its own templating engine within the Application CRD, while Flux uses a dedicated HelmRelease CRD with a separate helm-controller that watches HelmRepository sources. These are architecturally different approaches to the same goal.",
+        "Incorrect. Flux fully supports Helm charts through its HelmRelease CRD and helm-controller. The claim that Flux cannot process Helm is false.",
+        "Incorrect. Helm charts produce declarative Kubernetes manifests after rendering. Go templating is a generation mechanism, not an imperative runtime. Both ArgoCD and Flux can render and reconcile Helm charts within a GitOps workflow."
+      ],
+      "overall_explanation": "A common misconception is that Helm charts are automatically GitOps-compatible because they contain declarative YAML. The chart definitions are indeed declarative, but 'helm install' and 'helm upgrade' are imperative push commands. GitOps requires a reconciliation agent to pull the chart source, render templates, and continuously reconcile. ArgoCD and Flux implement this differently: ArgoCD embeds Helm rendering in its Application controller using a single CRD, while Flux uses a multi-CRD architecture (GitRepository/HelmRepository for sources, HelmRelease for desired state, helm-controller for reconciliation). Understanding this architectural difference is key to the CGOA Tooling domain.",
+      "references": [
+        "https://argo-cd.readthedocs.io/en/stable/user-guide/helm/",
+        "https://fluxcd.io/flux/components/helm/",
+        "https://opengitops.dev/"
+      ],
+      "misconceptionTargeted": "Helm chart가 declarative이므로 GitOps에 완벽 호환"
+    },
+    {
+      "id": "CGOA-011",
+      "domain": "GitOps Principles",
+      "subtopic": "Versioned and Immutable (Git as single source of truth)",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": "N/A (fill_blank)",
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Strong fill_blank with good scenario wrapper. The specific violations described (force-push, interactive rebase, tag deletion) unmistakably point to the 'versioned and immutable' principle. No other OpenGitOps principle addresses history immutability. acceptableAnswers covers reasonable variations including the ampersand form. The explanation correctly distinguishes between 'using Git' (necessary) and 'enforcing immutability' (sufficient). Intermediate difficulty is appropriate — requires knowing the four principles and mapping specific anti-patterns to the correct one."
+      },
+      "question": "A team stores all Kubernetes manifests in Git and considers their setup GitOps-compliant. However, they allow developers to force-push to the main branch, rewrite commit history with interactive rebase, and delete old release tags when storage runs low. Their setup violates the __________ principle of OpenGitOps, which requires that every change to the desired state is recorded in a way that provides a complete audit trail and the ability to roll back to any previous version.",
+      "answer": "versioned and immutable",
+      "acceptableAnswers": ["versioned and immutable", "Versioned and Immutable", "Versioned and immutable", "versioned & immutable"],
+      "explanation": "The second OpenGitOps principle, 'Versioned and Immutable', requires that the desired state is stored in a way that enforces immutability and retains the complete version history. Simply using Git is necessary but not sufficient — force pushes rewrite history (destroying immutability), interactive rebases alter the commit record (undermining the audit trail), and deleting tags removes rollback targets. To truly satisfy this principle, teams must enforce branch protection rules (no force push), use signed commits, preserve all tags, and treat the Git history as an append-only audit log. Git provides the mechanism, but organizational controls must enforce the immutability guarantee.",
+      "references": [
+        "https://opengitops.dev/",
+        "https://www.gitops.tech/"
+      ],
+      "misconceptionTargeted": "versioned/immutable 원칙은 Git 사용만으로 충족"
+    },
+    {
+      "id": "CGOA-012",
+      "domain": "Tooling",
+      "subtopic": "Reconciliation engines (ArgoCD, Flux)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 4
+        },
+        "issues": [
+          "Constraint (5) revised from 'team-level RBAC isolation' to 'built-in application-level RBAC with project scoping and destination restrictions' — this uniquely describes ArgoCD's AppProject CRD and cannot be achieved with Flux alone. Option B now acknowledges Flux's namespace isolation while explaining it lacks application-level project scoping."
+        ],
+        "suggestedFix": null,
+        "comments": "Ambiguity resolved by making constraint (5) specific to ArgoCD's AppProject capabilities. Flux's namespace+RBAC isolation is acknowledged but distinguished from application-level project scoping."
+      },
+      "question": "A financial services company is designing a GitOps platform with these constraints: (1) all cluster credentials must never leave the cluster network, (2) manifests are stored across 15 Git repositories with different access tokens, (3) some applications use Helm charts while others use Kustomize overlays, (4) the security team requires that reconciliation continues even if the management plane is completely unavailable, and (5) built-in application-level RBAC with project scoping and destination restrictions. Which architecture decision best satisfies ALL constraints simultaneously?",
+      "options": [
+        "Deploy a centralized ArgoCD instance outside the clusters with ApplicationSets generating per-team Applications, using cluster-external secrets management for Git tokens.",
+        "Deploy Flux controllers in each target cluster with per-repository GitRepository CRDs, RBAC-scoped ServiceAccounts per team namespace, and HelmRelease/Kustomization CRDs co-located with the workloads they manage.",
+        "Deploy ArgoCD in each cluster with AppProjects providing team-level RBAC isolation, repository credentials stored as in-cluster Secrets, and both Helm and Kustomize sources configured per Application.",
+        "Use a CI/CD pipeline with separate deploy stages per team, storing cluster credentials in a secrets vault, and adding post-deploy drift detection as a cron job."
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. A centralized ArgoCD instance outside the clusters violates constraint (1) because cluster credentials must be stored and used externally to reach into clusters. It also fails constraint (4) because if the external management plane goes down, reconciliation stops for all clusters.",
+        "Incorrect on constraint (5). While Flux's in-cluster, multi-CRD architecture satisfies constraints (1), (2), (3), and (4), and Flux does provide namespace isolation with Kubernetes RBAC for team separation, it lacks a built-in application-level RBAC model with project scoping and destination restrictions. ArgoCD's AppProject CRD natively defines which source repos, destination clusters/namespaces, and resource types each team may use — a single declarative resource for application-level access boundaries. Flux's namespace-scoped isolation is effective for many use cases but does not provide this level of application-scoped policy in a single resource.",
+        "Correct. ArgoCD deployed per-cluster keeps credentials in-cluster (1). Repository credentials as in-cluster Secrets handles 15 repos with different tokens (2). ArgoCD natively supports both Helm and Kustomize sources (3). Per-cluster deployment means each cluster reconciles independently even if other clusters or external systems are down (4). AppProjects provide declarative RBAC boundaries — restricting which repos, clusters, namespaces, and resource types each team can access (5). This architecture satisfies all five constraints.",
+        "Incorrect. This is a push-based CI/CD model, not GitOps. It violates the 'pulled automatically' and 'continuously reconciled' principles. A cron-based drift detection job is not continuous reconciliation, and pipeline-driven deployment is push-based."
+      ],
+      "overall_explanation": "Advanced GitOps architecture decisions require evaluating multiple constraints simultaneously. The key differentiators here are: (a) in-cluster vs external deployment affects credential security and resilience; (b) ArgoCD's AppProject CRD provides declarative multi-tenancy RBAC that maps naturally to team isolation requirements; (c) per-cluster deployment ensures autonomous reconciliation; (d) both tools support Helm and Kustomize but with different CRD models. In real-world GitOps platform design, the choice between ArgoCD and Flux often comes down to multi-tenancy model (AppProject vs namespace isolation) and operational preferences, not feature parity.",
+      "references": [
+        "https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/",
+        "https://argo-cd.readthedocs.io/en/stable/user-guide/projects/",
+        "https://fluxcd.io/flux/components/",
+        "https://opengitops.dev/"
+      ],
+      "misconceptionTargeted": "ArgoCD와 Flux가 동일한 아키텍처"
+    }
+  ]
+}

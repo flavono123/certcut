@@ -1,0 +1,373 @@
+{
+  "exam": "OTCA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "reviewedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "OTCA-001",
+      "domain": "Fundamentals of Observability",
+      "subtopic": "Telemetry signals (traces, metrics, logs)",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically accurate. The three pillars (traces, metrics, logs) are correctly stated. Distractors are plausible — option B leverages the events-as-log-records nuance, option C mixes sub-components with signals, option D includes a visualization tool. Minor note: option C ('spans, counters, and alerts') is slightly too obviously wrong for someone with any OTel exposure, reducing distractor strength marginally. Overall solid foundational question."
+      },
+      "question": "Which combination correctly describes the three telemetry signal types that OpenTelemetry defines as its core pillars?",
+      "options": [
+        "Traces, metrics, and logs",
+        "Traces, metrics, and events",
+        "Spans, counters, and alerts",
+        "Metrics, logs, and dashboards"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. OpenTelemetry defines three core observability signals: traces (distributed request flows), metrics (numerical measurements over time), and logs (timestamped text records). These three pillars form the foundation of the OTel specification.",
+        "Incorrect. While events are a concept in observability, OpenTelemetry's three core signal types are traces, metrics, and logs. Events in OTel are modeled as a special type of log record, not a separate pillar.",
+        "Incorrect. Spans are a component of traces (not a separate signal type), counters are one metric instrument (not the full metrics signal), and alerts are not a telemetry signal — they are derived from metrics via alerting rules.",
+        "Incorrect. Dashboards are a visualization tool, not a telemetry signal. The third core signal alongside metrics and logs is traces, which capture distributed request flows."
+      ],
+      "overall_explanation": "OpenTelemetry's three pillars — traces, metrics, and logs — are fundamental to its specification. A common confusion is mixing up signal types with their sub-components (spans within traces, counters within metrics) or with derived outputs (alerts, dashboards). Remember: signals are what you collect, while alerts and dashboards are what you build on top of collected signals.",
+      "references": [],
+      "misconceptionTargeted": "Confusing telemetry signal types with their components or derived outputs"
+    },
+    {
+      "id": "OTCA-002",
+      "domain": "Fundamentals of Observability",
+      "subtopic": "Distributed tracing concepts",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 3,
+        "difficulty": 3,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically correct — trace ID is the unique identifier grouping all spans. Explanation correctly covers W3C Trace Context propagation. Style conformance is lower: tagged as 'scenario_based_style' but reads more like a terminology recall question (no scenario context). Difficulty is arguably below 'foundational' — this is pure definition recall. Acceptable answers list is thorough. Consider reframing with a short scenario (e.g., 'Service A calls Service B, and an engineer wants to correlate spans from both services...') to match the scenario_based_style tag."
+      },
+      "question": "In a distributed trace, the unique identifier that groups all spans belonging to the same end-to-end request is called the _____.",
+      "answer": "trace ID",
+      "acceptableAnswers": ["trace ID", "traceID", "trace id", "TraceID", "trace_id", "Trace ID"],
+      "explanation": "A trace ID is a globally unique identifier assigned when a request enters the system. Every span created as part of processing that request carries the same trace ID, which allows observability backends to reconstruct the full end-to-end request flow across service boundaries. The trace ID is propagated via context propagation (e.g., W3C Trace Context header 'traceparent') to downstream services. Without the trace ID, individual spans from different services could not be correlated into a single distributed trace.",
+      "references": [],
+      "misconceptionTargeted": "Confusing trace ID with span ID"
+    },
+    {
+      "id": "OTCA-003",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Manual instrumentation",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent scenario-based question. Correctly distinguishes auto-instrumentation scope (library-level HTTP/DB) from manual instrumentation (business logic). All distractors are plausible and target real misconceptions: option A (auto-instrumentation detects business logic), C (log-to-metric conversion), D (Collector extracting from spans). Explanations are thorough and accurate. Well-calibrated for foundational difficulty."
+      },
+      "question": "A development team uses auto-instrumentation for their Java microservice and gets HTTP request traces automatically. However, they need to capture a critical business metric: the number of orders processed per payment method. Which approach should they take?",
+      "options": [
+        "Configure the auto-instrumentation agent to detect business logic patterns automatically",
+        "Add manual instrumentation using the OpenTelemetry API to create a custom counter metric in the order processing code",
+        "Add a log statement for each order and rely on the auto-instrumentation agent to convert logs to metrics",
+        "Configure the OpenTelemetry Collector to extract the business metric from existing HTTP span attributes"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Auto-instrumentation agents instrument well-known libraries (HTTP frameworks, database drivers, etc.) but cannot automatically detect or instrument application-specific business logic. Custom business metrics require manual instrumentation.",
+        "Correct. Business-specific metrics like 'orders per payment method' require manual instrumentation. The developer uses the OTel API to create a Counter instrument and records a measurement each time an order is processed, including the payment method as an attribute. This is the intended use case for the API's metrics interface.",
+        "Incorrect. While log-to-metric conversion is possible in some backends, it is not a standard auto-instrumentation feature. Relying on log parsing for structured metrics is fragile and loses the semantic richness of native OTel metrics (instrument types, attributes, aggregation).",
+        "Incorrect. The Collector can transform and enrich telemetry data, but it cannot create business metrics from HTTP spans that do not already contain the required information (payment method, order count). The metric must originate from application code."
+      ],
+      "overall_explanation": "This question targets the misconception that auto-instrumentation covers everything. Auto-instrumentation handles common library-level concerns (HTTP, gRPC, database calls) but cannot capture domain-specific business logic. Manual instrumentation via the OpenTelemetry API is necessary for custom metrics, custom span attributes on business operations, and custom trace context enrichment.",
+      "references": [],
+      "misconceptionTargeted": "Auto-instrumentation covers everything (business logic needs manual instrumentation)"
+    },
+    {
+      "id": "OTCA-004",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Context propagation",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically precise. Correctly defines propagator as inject/extract mechanism for cross-process context using carriers. Distractors effectively confuse propagator with Tracer (B), SpanProcessor/Exporter (C), and a nonexistent 'context merging' concept (D). The explanation for option D correctly notes that a span has exactly one parent context. Style matches terminology_reversal well — each option swaps the propagator's role with another component's role. Good intermediate difficulty."
+      },
+      "question": "Which statement correctly describes the role of a propagator in OpenTelemetry's context propagation?",
+      "options": [
+        "A propagator serializes and deserializes context (trace ID, span ID, flags) into carrier formats like HTTP headers for cross-process communication",
+        "A propagator creates new span contexts and assigns trace IDs when a request enters the system",
+        "A propagator batches and exports spans to the configured backend after the request completes",
+        "A propagator merges context from multiple upstream services into a single parent span"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. A propagator's job is to inject context into (and extract context from) carriers such as HTTP headers. For example, the W3C TraceContext propagator injects the 'traceparent' and 'tracestate' headers on outgoing requests and extracts them on incoming requests. Without a properly configured propagator, trace context is lost at service boundaries.",
+        "Incorrect. Creating new span contexts and assigning trace IDs is the role of the Tracer (via the SDK). The propagator does not create contexts — it serializes existing context for transport and deserializes it on the receiving side.",
+        "Incorrect. Batching and exporting spans is the role of SpanProcessors and SpanExporters in the SDK. The propagator deals only with context propagation across process boundaries, not with span lifecycle or export.",
+        "Incorrect. There is no merging of contexts from multiple upstream services. A span has exactly one parent context. The propagator extracts the context from the incoming request's carrier — it does not merge multiple contexts."
+      ],
+      "overall_explanation": "Context propagation is not automatic — it requires a propagator to be configured. The propagator handles the serialization (inject) and deserialization (extract) of trace context across process boundaries using carriers (typically HTTP headers). Common propagators include W3C TraceContext and B3. A frequent misconception is confusing the propagator's role with the Tracer (which creates spans) or the Exporter (which sends spans to backends).",
+      "references": [],
+      "misconceptionTargeted": "Context propagation is automatic (propagator config needed)"
+    },
+    {
+      "id": "OTCA-005",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Semantic conventions",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 4,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 3,
+        "difficulty": 3,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Technically accurate — 'http.request.method' is the current stable semantic convention attribute name (post v1.21.0). The explanation correctly notes the deprecation of 'http.method'. However: (1) style is tagged yaml_config_style but contains no YAML/config context — it is pure terminology recall; (2) difficulty feels more foundational than intermediate — it is a single attribute name recall; (3) minor ambiguity risk: a candidate might reasonably answer 'http.method' if studying older materials, though the explanation addresses this. The acceptableAnswers should arguably include 'http.method' as a partial-credit variant for exam prep purposes, but for strict correctness the current answer is right."
+      },
+      "question": "According to OpenTelemetry semantic conventions, the standard attribute name for the HTTP request method on a span is _____.",
+      "answer": "http.request.method",
+      "acceptableAnswers": ["http.request.method", "\"http.request.method\""],
+      "explanation": "OpenTelemetry semantic conventions define standardized attribute names to ensure consistency across instrumentations and languages. The attribute 'http.request.method' captures the HTTP method (GET, POST, etc.) on a client or server span. Prior to semantic conventions v1.21.0, this was 'http.method', which is now deprecated. Semantic conventions are critical because they enable cross-service, cross-language correlation and allow backends to provide meaningful visualizations without custom configuration. Using non-standard attribute names breaks interoperability.",
+      "references": [],
+      "misconceptionTargeted": "Using non-standard attribute names instead of semantic conventions"
+    },
+    {
+      "id": "OTCA-006",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Sampling strategies",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 3,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically accurate on all points. Head-based = decision at trace start (SDK), tail-based = decision after full trace collected (Collector). Distractors are well-designed: B (first/last N spans), C (reverses typical deployment location), D (applies to metrics). Option C is the strongest distractor. However, for 'advanced' difficulty this question is relatively straightforward — the head/tail distinction is well-documented and commonly taught. Could be downgraded to intermediate. Nonetheless, it is a clean, unambiguous question."
+      },
+      "question": "Which statement correctly distinguishes head-based sampling from tail-based sampling in OpenTelemetry?",
+      "options": [
+        "Head-based sampling decides whether to record a trace at the start of the request; tail-based sampling decides after the full trace is collected",
+        "Head-based sampling keeps the first N spans of a trace; tail-based sampling keeps the last N spans",
+        "Head-based sampling runs in the Collector; tail-based sampling runs in the SDK",
+        "Head-based sampling applies to metrics; tail-based sampling applies to traces"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Head-based sampling makes the sampling decision at trace creation time (e.g., TraceIdRatioBased sampler in the SDK), before any spans are processed. Tail-based sampling defers the decision until the complete trace is available, enabling decisions based on the trace's outcome (e.g., keep all traces with errors or high latency). Tail-based sampling typically runs in the Collector using the tail_sampling processor.",
+        "Incorrect. Head and tail do not refer to positions within a trace (first/last spans). They refer to when the sampling decision is made: at the beginning (head) or end (tail) of the trace's lifecycle.",
+        "Incorrect. This reverses the typical deployment. Head-based sampling usually runs in the SDK (at trace creation), while tail-based sampling usually runs in the Collector (which aggregates complete traces before deciding). The placement is the opposite of what this option states.",
+        "Incorrect. Both head-based and tail-based sampling apply to traces. Metrics have their own aggregation strategies but are not subject to trace sampling."
+      ],
+      "overall_explanation": "Head vs. tail sampling is one of the most commonly confused concepts in OpenTelemetry. The key distinction is timing: head-based decides at request start (cheap, simple, but blind to outcomes), while tail-based decides after collecting all spans (can make intelligent decisions based on errors/latency, but requires buffering complete traces in the Collector). Head-based is configured in the SDK; tail-based requires the Collector's tail_sampling processor.",
+      "references": [],
+      "misconceptionTargeted": "Head vs tail sampling confusion"
+    },
+    {
+      "id": "OTCA-007",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Exporters configuration",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Technically correct — 'grpc' is the valid OTEL_EXPORTER_OTLP_PROTOCOL value for gRPC transport on port 4317. Good yaml_config_style usage with environment variable context. The explanation correctly covers the port/protocol pairing (4317=grpc, 4318=http/protobuf). Minor ambiguity: the question says 'OpenTelemetry-native wire protocol over gRPC' which could theoretically be answered as 'otlp' by someone confused about the env var's expected values, but the env var context makes 'grpc' unambiguous. AcceptableAnswers could include 'GRPC' for case-insensitive tolerance."
+      },
+      "question": "In the following OTel SDK environment variable configuration, what protocol value should replace _____ to use the OpenTelemetry-native wire protocol over gRPC?\n\nOTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4317\nOTEL_EXPORTER_OTLP_PROTOCOL=_____",
+      "answer": "grpc",
+      "acceptableAnswers": ["grpc", "\"grpc\""],
+      "explanation": "The OTEL_EXPORTER_OTLP_PROTOCOL environment variable configures the OTLP transport protocol. Valid values are 'grpc' (gRPC on default port 4317) and 'http/protobuf' (HTTP with protobuf encoding on default port 4318). OTLP (OpenTelemetry Protocol) is the native wire protocol for OpenTelemetry, supporting all three signal types. When using port 4317, the protocol should be 'grpc'. When using port 4318, it should be 'http/protobuf'. Mismatching protocol and port is a common configuration error.",
+      "references": [],
+      "misconceptionTargeted": "OTLP protocol and port mismatch configuration errors"
+    },
+    {
+      "id": "OTCA-008",
+      "domain": "The OpenTelemetry API and SDK",
+      "subtopic": "Manual instrumentation",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Outstanding question testing the core API/SDK separation principle. Technically precise — libraries must depend only on the API, obtain a Tracer from the global TracerProvider, and leave SDK/exporter configuration to the consuming application. All distractors target real mistakes: A (library configures SDK), C (bundles both), D (Collector pulls spans). The 'no-op when no SDK' detail in the correct answer explanation is crucial and well-stated. Proper advanced difficulty — requires understanding the architectural rationale, not just the rule."
+      },
+      "question": "A developer writes a library that other teams will use as a dependency. The library needs to emit spans for its internal operations so that consuming applications can see library-level tracing. Which approach follows OpenTelemetry best practices for library instrumentation?",
+      "options": [
+        "Depend on the OpenTelemetry SDK and configure a default exporter within the library so spans are always exported",
+        "Depend only on the OpenTelemetry API and use a Tracer obtained from the global TracerProvider; let the consuming application configure the SDK and exporter",
+        "Bundle both the API and SDK, and auto-detect the consuming application's exporter configuration at runtime",
+        "Use the Collector's receiver to pull spans from the library at runtime without any library code changes"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Libraries should never depend on the SDK or configure exporters. Doing so creates tight coupling, prevents the consuming application from controlling telemetry configuration, and can cause conflicts when multiple libraries each configure their own SDK. The API/SDK separation exists precisely to avoid this.",
+        "Correct. OpenTelemetry's design separates the API (interface) from the SDK (implementation). Libraries depend only on the API package and obtain a Tracer from the global TracerProvider. If the consuming application configures an SDK, the library's spans are captured. If no SDK is configured, the API's no-op implementation ensures zero overhead. This is the core API/SDK separation principle.",
+        "Incorrect. Bundling the SDK violates the API/SDK separation principle. Auto-detecting exporter configuration is fragile and not part of the OTel design. The consuming application must be in control of SDK and export configuration.",
+        "Incorrect. The Collector does not pull spans from applications — it receives spans that are pushed to it by exporters. Library instrumentation requires code-level integration via the OTel API."
+      ],
+      "overall_explanation": "The API/SDK separation is a foundational design principle in OpenTelemetry. The API is the interface (stable, zero-overhead no-op when no SDK is present), and the SDK is the implementation (configurable, with processors and exporters). Libraries must depend only on the API; applications depend on both the API and SDK. This separation prevents dependency conflicts, gives applications full control over telemetry configuration, and ensures libraries add zero overhead when observability is not configured.",
+      "references": [],
+      "misconceptionTargeted": "API = SDK (API is interface, SDK is implementation)"
+    },
+    {
+      "id": "OTCA-009",
+      "domain": "The OpenTelemetry Collector",
+      "subtopic": "Pipelines (receivers, processors, exporters)",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Replaced deprecated jaeger exporter with named OTLP exporter (otlp/jaeger). Redesigned distractors to test actual configuration errors (undefined component reference, signal type mismatch, missing protocol config) instead of YAML key ordering."
+      },
+      "question": "You need to configure an OpenTelemetry Collector pipeline that receives OTLP traces, batches them, and exports to both a Tempo backend and a Jaeger backend (via OTLP). Which configuration is correct?",
+      "options": [
+        "receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\nprocessors:\n  batch:\n    timeout: 5s\nexporters:\n  otlp/tempo:\n    endpoint: tempo:4317\n  otlp/jaeger:\n    endpoint: jaeger:4317\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [otlp/tempo, otlp/jaeger]",
+        "receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\nprocessors:\n  batch:\n    timeout: 5s\nexporters:\n  otlp/tempo:\n    endpoint: tempo:4317\n  otlp/jaeger:\n    endpoint: jaeger:4317\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch, filter]\n      exporters: [otlp/tempo, otlp/jaeger]",
+        "receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\nprocessors:\n  batch:\n    timeout: 5s\nexporters:\n  otlp/tempo:\n    endpoint: tempo:4317\n  otlp/jaeger:\n    endpoint: jaeger:4317\nservice:\n  pipelines:\n    metrics:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [otlp/tempo, otlp/jaeger]",
+        "receivers:\n  otlp:\n    protocols:\n      grpc:\nprocessors:\n  batch:\n    timeout: 5s\nexporters:\n  otlp:\n    endpoint: tempo:4317\n  otlp:\n    endpoint: jaeger:4317\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [otlp]"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This configuration uses named OTLP exporters (otlp/tempo and otlp/jaeger) to fan out traces to two backends. Named exporters use the 'type/name' syntax to define multiple instances of the same exporter type with different configurations. The pipeline correctly wires receiver → processor → exporters for the traces signal type. Modern Jaeger (v1.35+) supports OTLP natively, so a named OTLP exporter replaces the deprecated jaeger exporter.",
+        "Incorrect. The pipeline references a 'filter' processor that is not defined in the processors section. Every component referenced in a pipeline must have a corresponding top-level definition. The Collector will fail to start with an 'undefined processor' error.",
+        "Incorrect. The pipeline is defined under 'metrics' but the question requires a traces pipeline. This configuration would process metric signals, not traces. Signal type in the pipeline key (traces/metrics/logs) determines which data flows through that pipeline.",
+        "Incorrect. Two issues: (1) Duplicate YAML keys — defining 'otlp' twice under exporters causes the second definition to override the first, losing the Tempo endpoint. Named exporters (otlp/tempo, otlp/jaeger) solve this. (2) The receiver's grpc section is missing the endpoint configuration, which defaults to 0.0.0.0:4317 but is not explicitly set."
+      ],
+      "overall_explanation": "The OpenTelemetry Collector supports named components using 'type/name' syntax (e.g., otlp/tempo, otlp/jaeger). This is essential when you need multiple instances of the same component type with different configurations. Common mistakes include: referencing undefined components in pipelines, using wrong signal types (traces vs metrics vs logs), and creating duplicate YAML keys instead of named instances. The deprecated jaeger exporter has been replaced by OTLP export to Jaeger, since Jaeger v1.35+ supports OTLP natively.",
+      "references": [],
+      "misconceptionTargeted": "Pipeline order confusion (must be receiver → processor → exporter)"
+    },
+    {
+      "id": "OTCA-010",
+      "domain": "The OpenTelemetry Collector",
+      "subtopic": "Collector architecture",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Technically accurate — the Collector is optional, SDKs can export directly. The correct answer comprehensively lists Collector benefits (buffering, retry, enrichment, fan-out). Distractors cover common misconceptions well. Option B is a slightly weaker distractor (signal-type-based optionality is an unusual misconception). Scenario framing with team debate is effective for the style. Good advanced-level question that tests architectural understanding."
+      },
+      "question": "A platform team is designing their observability architecture. Some team members argue that the OpenTelemetry Collector must be deployed between application SDKs and backends. Others claim SDKs can export directly to backends. Which statement is accurate?",
+      "options": [
+        "The Collector is a required component; SDKs cannot export telemetry without it",
+        "The Collector is always required for traces but optional for metrics and logs",
+        "The Collector is optional; SDKs can export directly to OTLP-compatible backends, but the Collector adds benefits like buffering, retry, enrichment, and multi-backend fan-out",
+        "The Collector is only needed when using auto-instrumentation; manually instrumented applications export directly"
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. The Collector is not required. OTel SDKs include exporters that can send telemetry directly to backends (e.g., OTLP exporter to Tempo, Jaeger exporter to Jaeger). The Collector is recommended but not mandatory.",
+        "Incorrect. The Collector is optional for all signal types. SDKs can export traces, metrics, and logs directly to compatible backends without a Collector in the path.",
+        "Correct. The Collector is an optional but highly recommended component. Without it, SDKs export directly to backends. With it, you gain centralized configuration, buffering and retry on export failures, data enrichment (adding attributes, filtering), protocol translation, and the ability to fan out to multiple backends without changing application code.",
+        "Incorrect. The Collector's role is independent of instrumentation method. Both auto-instrumented and manually instrumented applications can export directly to backends or through a Collector."
+      ],
+      "overall_explanation": "A common misconception is that the OpenTelemetry Collector is a required component in the telemetry pipeline. In reality, SDKs can export directly to any compatible backend. The Collector is recommended because it decouples applications from backend choices, provides buffering/retry, enables data transformation, and allows routing to multiple destinations. In production, deploying a Collector (as agent, gateway, or both) is best practice, but it is architecturally optional.",
+      "references": [],
+      "misconceptionTargeted": "Collector is required (SDK can export directly)"
+    },
+    {
+      "id": "OTCA-011",
+      "domain": "The OpenTelemetry Collector",
+      "subtopic": "Configuration YAML syntax",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'intermediate'. The answer is visible in the config definition order above the blank."
+      },
+      "question": "In the following OpenTelemetry Collector config, what should replace _____ to add a memory_limiter processor before the batch processor in the traces pipeline?\n\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\nprocessors:\n  memory_limiter:\n    check_interval: 1s\n    limit_mib: 512\n  batch:\n    timeout: 5s\nexporters:\n  otlp:\n    endpoint: backend:4317\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [_____]\n      exporters: [otlp]",
+      "answer": "memory_limiter, batch",
+      "acceptableAnswers": ["memory_limiter, batch", "memory_limiter,batch", "memory_limiter , batch"],
+      "explanation": "In the Collector's pipeline configuration, the processors list defines execution order: processors run left to right in the array. Placing memory_limiter before batch ensures that memory pressure is checked before spans are accumulated in the batch buffer. This is the recommended order from OpenTelemetry documentation — memory_limiter should always be the first processor to prevent the Collector from running out of memory. If batch came first, memory could be exhausted while batching before the limiter has a chance to apply backpressure.",
+      "references": [],
+      "misconceptionTargeted": "Processor ordering in pipeline configuration"
+    },
+    {
+      "id": "OTCA-012",
+      "domain": "Maintaining and Debugging Observability Pipelines",
+      "subtopic": "Troubleshooting data loss",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Technically accurate — the 'dropping data due to memory limit reached' error comes from the memory_limiter processor. The scenario is realistic and well-framed. Explanation thoroughly covers diagnosis steps (limit_mib, spike_limit_mib, horizontal scaling, batch tuning). Good scenario_based_style with an SRE troubleshooting context. Minor ambiguity: the question stem heavily hints at the answer ('memory limit reached' directly maps to 'memory_limiter'), making it somewhat of a pattern-matching exercise rather than deep troubleshooting knowledge. Acceptable for foundational difficulty. AcceptableAnswers list is appropriate."
+      },
+      "question": "An SRE notices that traces from some services are missing in the backend. The OpenTelemetry Collector logs show 'dropping data due to memory limit reached'. To diagnose and resolve this, the SRE should first check the _____ processor configuration and consider increasing its limit_mib value or scaling the Collector horizontally.",
+      "answer": "memory_limiter",
+      "acceptableAnswers": ["memory_limiter", "memorylimiter", "memory limiter", "memory_limiter processor"],
+      "explanation": "The 'dropping data due to memory limit reached' message comes from the memory_limiter processor, which is designed to prevent the Collector from running out of memory by dropping data when a configured threshold is reached. When this occurs, the SRE should: (1) check the memory_limiter's limit_mib and spike_limit_mib settings, (2) evaluate whether the Collector is under-provisioned for its traffic volume, (3) consider horizontal scaling (deploying multiple Collector instances behind a load balancer), and (4) review the batch processor's send_batch_size and timeout to reduce memory pressure. This is a common production issue when traffic spikes exceed Collector capacity.",
+      "references": [],
+      "misconceptionTargeted": "Not understanding Collector memory management and data loss causes"
+    }
+  ]
+}

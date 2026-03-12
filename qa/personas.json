@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "description": "Test personas for QA simulation. Each persona simulates a different user background to stress-test question quality and skill effectiveness.",
+  "personas": [
+    {
+      "id": "junior-kr",
+      "label": "주니어 한국 개발자",
+      "level": "beginner",
+      "language": "ko",
+      "background": "2년차 백엔드 개발자, Docker 기본 사용, K8s 미경험, 클라우드 네이티브 개념 학습 중",
+      "strongDomains": [],
+      "weakDomains": ["*"],
+      "expectedInitialReadiness": 0.25,
+      "mistakePatterns": [
+        "terminology confusion (e.g., Pod vs Container)",
+        "imperative vs declarative 혼동",
+        "YAML syntax errors in config questions",
+        "overestimates familiarity with basic concepts"
+      ]
+    },
+    {
+      "id": "senior-us",
+      "label": "Senior US SRE",
+      "level": "experienced",
+      "language": "en",
+      "background": "5yr SRE at large tech company, daily K8s user, Prometheus expert, weak on service mesh and policy engines",
+      "strongDomains": ["Kubernetes Fundamentals", "Container Orchestration", "Observability Concepts", "PromQL", "Prometheus Fundamentals"],
+      "weakDomains": ["Traffic Management", "Service Mesh", "GitOps Terminology", "Writing Policies", "Backstage Catalog"],
+      "expectedInitialReadiness": 0.62,
+      "mistakePatterns": [
+        "overconfidence on similar-looking options in familiar domains",
+        "missing edge cases in familiar topics",
+        "assumes Prometheus patterns apply to all observability tools"
+      ]
+    },
+    {
+      "id": "devops-in",
+      "label": "Indian DevOps Engineer",
+      "level": "experienced",
+      "language": "en",
+      "background": "3yr DevOps at mid-size startup, strong CI/CD and ArgoCD, moderate K8s, no observability depth",
+      "strongDomains": ["GitOps Principles", "Argo CD", "GitOps Patterns", "Cloud Native Application Delivery"],
+      "weakDomains": ["PromQL", "eBPF", "Istio Installation, Upgrade & Configuration", "Securing Workloads", "The OpenTelemetry Collector"],
+      "expectedInitialReadiness": 0.55,
+      "mistakePatterns": [
+        "confuses Flux vs ArgoCD specifics",
+        "weak on security primitives (mTLS, PSS)",
+        "CI and CD role boundaries unclear",
+        "assumes all GitOps tools support progressive delivery natively"
+      ]
+    },
+    {
+      "id": "refresher-eu",
+      "label": "European Cloud Architect (Refresher)",
+      "level": "refresher",
+      "language": "en",
+      "background": "10yr architect, had CKA 2 years ago, broad knowledge but outdated on newer CNCF projects (OTel, Backstage, Cilium)",
+      "strongDomains": ["Kubernetes Fundamentals", "Cloud Native Architecture", "Kubernetes Security Fundamentals", "Container Orchestration"],
+      "weakDomains": ["The OpenTelemetry API and SDK", "The OpenTelemetry Collector", "Backstage Catalog", "Customizing Backstage", "Argo Events", "eBPF"],
+      "expectedInitialReadiness": 0.70,
+      "mistakePatterns": [
+        "remembers deprecated APIs (e.g., PodSecurityPolicy instead of PSS/PSA)",
+        "misses new features in familiar tools",
+        "overconfident on topics that have evolved significantly",
+        "confuses old and new Backstage backend system"
+      ]
+    },
+    {
+      "id": "platform-jp",
+      "label": "日本のプラットフォームエンジニア",
+      "level": "experienced",
+      "language": "ko",
+      "background": "4yr platform engineer, strong IDP/Backstage experience, moderate K8s, weak on networking and service mesh",
+      "strongDomains": ["Backstage Development Workflow", "Backstage Catalog", "Customizing Backstage", "IDPs and Developer Experience", "Platform Engineering Core Fundamentals"],
+      "weakDomains": ["Network Policy", "BGP and External Networking", "Cluster Mesh", "Traffic Management", "Resilience and Fault Injection"],
+      "expectedInitialReadiness": 0.50,
+      "mistakePatterns": [
+        "assumes Backstage-specific patterns apply universally to other tools",
+        "weak on low-level networking concepts (L3/L4 vs L7)",
+        "confuses platform-level abstractions with underlying K8s primitives",
+        "unfamiliar with eBPF and datapath concepts"
+      ]
+    }
+  ]
+}

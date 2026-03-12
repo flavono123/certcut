@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "description": "Question format mix ratios by user level and domain mastery. Used by certcut-init and certcut for question generation.",
+  "formatMixByLevel": {
+    "beginner":    { "mcq": 0.70, "fill_blank": 0.30 },
+    "experienced": { "mcq": 0.60, "fill_blank": 0.40 },
+    "refresher":   { "mcq": 0.50, "fill_blank": 0.50 }
+  },
+  "formatMixByMastery": [
+    { "range": [0.00, 0.40], "mcq": 0.40, "fill_blank": 0.60, "difficulty": "foundational", "focus": "concept recall, key terms" },
+    { "range": [0.40, 0.70], "mcq": 0.50, "fill_blank": 0.50, "difficulty": "intermediate", "focus": "application, config comparison" },
+    { "range": [0.70, 1.00], "mcq": 0.80, "fill_blank": 0.20, "difficulty": "advanced", "focus": "scenario judgment, edge cases" }
+  ],
+  "styleMixByLevel": {
+    "beginner":    { "yaml_config_style": 0.20, "terminology_reversal_style": 0.40, "scenario_based_style": 0.40 },
+    "experienced": { "yaml_config_style": 0.30, "terminology_reversal_style": 0.20, "scenario_based_style": 0.50 },
+    "refresher":   { "yaml_config_style": 0.30, "terminology_reversal_style": 0.00, "scenario_based_style": 0.70 }
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "exam": "PCA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "PCA-001",
+      "domain": "PromQL",
+      "subtopic": "Rate and increase functions",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 4, "styleConformance": 5, "difficulty": 4, "ambiguity": 4 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12",
+        "revisionNote": "REVISED: Fixed option D explanation to correctly identify the semantic error (counter reset loss from pre-aggregation) rather than claiming invalid syntax."
+      },
+      "question": "Your team wants to calculate the per-second error rate of HTTP requests over the last 5 minutes, grouped by service. The metric http_requests_total has labels method, status, and service. Which PromQL query correctly computes this?",
+      "options": [
+        "rate(http_requests_total{status=~\"5..\"}[5m]) by (service)",
+        "sum by (service) (rate(http_requests_total{status=~\"5..\"}[5m]))",
+        "sum by (service) (increase(http_requests_total{status=~\"5..\"}[5m]))",
+        "rate(sum by (service) (http_requests_total{status=~\"5..\"}))[5m]"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. The syntax is wrong — 'by (service)' cannot be appended directly to rate(). Aggregation requires an aggregation operator like sum, avg, etc. rate() returns a per-series result; you need sum() to aggregate across series.",
+        "Correct. rate() computes the per-second rate over the 5-minute range vector, filtered to 5xx status codes. sum by (service) then aggregates across all method and status label combinations, grouping only by service.",
+        "Incorrect. increase() returns the total increase over the window (absolute count), not a per-second rate. The question asks for per-second error rate, which requires rate().",
+        "Incorrect. While this is valid subquery syntax in Prometheus 2.7+, applying rate() to an aggregated sum of counters is semantically wrong. sum() destroys per-series counter reset boundaries, causing rate() to produce incorrect results. Always apply rate() to raw counter series before aggregation."
+      ],
+      "overall_explanation": "Computing error rates is a fundamental PromQL pattern. The correct approach is: (1) filter the counter metric with label matchers, (2) apply rate() with a range vector to get per-second rates per series, (3) aggregate with sum by() to combine across unwanted label dimensions. A common mistake is confusing rate() (per-second) with increase() (absolute count), or misplacing the aggregation operator.",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/querying/functions/#rate",
+        "https://prometheus.io/docs/prometheus/latest/querying/operators/#aggregation-operators"
+      ],
+      "misconceptionTargeted": "rate() vs increase() confusion and aggregation syntax"
+    },
+    {
+      "id": "PCA-002",
+      "domain": "PromQL",
+      "subtopic": "Range vectors vs instant vectors",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 5, "styleConformance": 5, "difficulty": 4, "ambiguity": 5 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "Which statement correctly describes the difference between an instant vector and a range vector in PromQL?",
+      "options": [
+        "An instant vector returns a set of time series each with a single sample at a point in time; a range vector returns a set of time series each with a range of samples over time",
+        "An instant vector returns samples over a time range; a range vector returns a single sample per series at the current time",
+        "An instant vector and a range vector are interchangeable — the only difference is display format in Grafana",
+        "A range vector is required for gauge metrics, while an instant vector is required for counter metrics"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. An instant vector contains one sample per time series at a single timestamp. A range vector contains multiple samples per time series over a specified duration (e.g., [5m]). Functions like rate() require range vectors because they need multiple data points to compute a rate.",
+        "Incorrect. This reverses the definitions. Instant vectors have single samples; range vectors have samples over a time range. This is the most common terminology reversal error.",
+        "Incorrect. They are fundamentally different types in PromQL. Most functions accept only one type — for example, rate() requires a range vector and will error on an instant vector. They are not interchangeable.",
+        "Incorrect. Both vector types can be used with any metric type. The choice between instant and range vectors depends on the function or operation, not the metric type (counter, gauge, histogram, summary)."
+      ],
+      "overall_explanation": "Understanding the distinction between instant and range vectors is foundational to writing correct PromQL. An instant vector (e.g., http_requests_total) returns one sample per series. A range vector (e.g., http_requests_total[5m]) returns all samples within the specified window. Functions like rate(), increase(), and avg_over_time() require range vectors because they need multiple data points to compute their results.",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/querying/basics/#instant-vector-selectors",
+        "https://prometheus.io/docs/prometheus/latest/querying/basics/#range-vector-selectors"
+      ],
+      "misconceptionTargeted": "Instant vector and range vector definitions reversed"
+    },
+    {
+      "id": "PCA-003",
+      "domain": "PromQL",
+      "subtopic": "Functions and operators",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": "N/A", "styleConformance": 3, "difficulty": 5, "ambiguity": 4 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. Single-term recall of histogram_quantile is foundational knowledge."
+      },
+      "question": "To calculate the 99th percentile latency from a histogram metric http_request_duration_seconds_bucket, the PromQL function _____ is used, and it requires the bucket metric to have a label named 'le' (less-than-or-equal).",
+      "answer": "histogram_quantile",
+      "acceptableAnswers": ["histogram_quantile", "histogram_quantile()", "histogram_quantile(0.99, ...)"],
+      "explanation": "histogram_quantile() is the PromQL function that computes quantiles (percentiles) from histogram bucket data. The full query for p99 would be: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))). The 'le' label is critical — it defines the upper boundary of each bucket and is automatically created by Prometheus histogram instrumentation. Without the 'le' label preserved in the aggregation (sum by (le)), histogram_quantile() cannot compute the quantile correctly.",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile",
+        "https://prometheus.io/docs/practices/histograms/"
+      ],
+      "misconceptionTargeted": "histogram_quantile le label requirement"
+    },
+    {
+      "id": "PCA-004",
+      "domain": "PromQL",
+      "subtopic": "Aggregation operations",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 4, "styleConformance": 5, "difficulty": 4, "ambiguity": 4 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12",
+        "revisionNote": "REVISED: Fixed option C explanation to correctly identify the semantic error (counter reset loss) rather than claiming invalid syntax."
+      },
+      "question": "A recording rule should pre-compute the total request rate per namespace from the counter metric http_requests_total. Which rule configuration is correct?",
+      "options": [
+        "record: namespace:http_requests:rate5m\nexpr: sum by (namespace) (rate(http_requests_total[5m]))",
+        "record: namespace:http_requests:rate5m\nexpr: sum without (namespace) (rate(http_requests_total[5m]))",
+        "record: namespace:http_requests:rate5m\nexpr: rate(sum by (namespace) (http_requests_total))[5m]",
+        "record: namespace:http_requests:rate5m\nexpr: sum by (namespace) (increase(http_requests_total))"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. rate() is applied to the range vector first (per-series per-second rate), then sum by (namespace) aggregates all series within each namespace. The recording rule name follows the convention level:metric:operations.",
+        "Incorrect. 'without (namespace)' removes the namespace label from the aggregation, which is the opposite of the requirement. 'by (namespace)' keeps only namespace; 'without (namespace)' keeps everything except namespace.",
+        "Incorrect. While syntactically valid as a subquery (Prometheus 2.7+), this pattern is semantically wrong. Aggregating raw counter values with sum() before applying rate() destroys per-series counter reset boundaries, leading to incorrect rate calculations. Always apply rate() to raw counter series first, then aggregate.",
+        "Incorrect. increase() requires a range vector (e.g., [5m]), but none is specified here. Additionally, increase() returns total increase, not per-second rate as implied by the rule name ':rate5m'."
+      ],
+      "overall_explanation": "Recording rules pre-compute expensive queries for faster dashboards and alerting. The correct pattern for computing aggregated rates is: (1) apply rate() to the raw counter with a range vector, (2) aggregate with sum/avg using by() to keep desired labels. The by/without distinction is critical: 'by (namespace)' keeps only namespace, while 'without (namespace)' drops namespace and keeps all other labels.",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/",
+        "https://prometheus.io/docs/practices/rules/"
+      ],
+      "misconceptionTargeted": "by/without swapped and rate() application order"
+    },
+    {
+      "id": "PCA-005",
+      "domain": "Prometheus Fundamentals",
+      "subtopic": "Prometheus architecture and components",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 4, "styleConformance": 5, "difficulty": 3, "ambiguity": 5 },
+        "issues": [
+          "Minor: Option C distractor ('targets request Prometheus to collect') is somewhat implausible — it describes a mechanism that no well-known monitoring system uses. Could be strengthened."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "Which combination correctly describes how Prometheus collects metrics from monitored targets?",
+      "options": [
+        "Pull model: Prometheus scrapes HTTP endpoints exposed by targets at configured intervals",
+        "Push model: targets send metrics to Prometheus at configured intervals",
+        "Pull model: targets request Prometheus to collect their metrics on demand",
+        "Push model: Prometheus pushes queries to targets and receives metric responses"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Prometheus uses a pull model — it actively scrapes (HTTP GET) the /metrics endpoint of each configured target at the scrape_interval. Targets simply expose their metrics on an HTTP endpoint and do not need to know about Prometheus.",
+        "Incorrect. This describes a push model, which is NOT how Prometheus works by default. Prometheus pulls metrics from targets. The Pushgateway exists for short-lived jobs but is the exception, not the standard collection method.",
+        "Incorrect. While 'pull model' is correct terminology, targets do not request Prometheus to collect. Prometheus initiates the scrape — targets are passive, exposing metrics on an HTTP endpoint.",
+        "Incorrect. This reverses both the model name and the data flow. In Prometheus' pull model, Prometheus initiates the connection and pulls data. It does not push anything to targets."
+      ],
+      "overall_explanation": "Understanding that Prometheus uses a pull-based model is fundamental. Prometheus actively scrapes HTTP endpoints at regular intervals (scrape_interval). This design means targets only need to expose a /metrics endpoint — they don't need client libraries that push data. The Pushgateway exists as a workaround for short-lived batch jobs that may terminate before a scrape, but pull is the core paradigm.",
+      "references": [
+        "https://prometheus.io/docs/introduction/overview/#architecture",
+        "https://prometheus.io/docs/practices/pushing/"
+      ],
+      "misconceptionTargeted": "Prometheus is push model"
+    },
+    {
+      "id": "PCA-006",
+      "domain": "Prometheus Fundamentals",
+      "subtopic": "Metric data format",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": "N/A", "styleConformance": 4, "difficulty": 5, "ambiguity": 4 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12",
+        "revisionNote": "REVISED: Downgraded difficulty from 'intermediate' to 'foundational'. The answer is visible in the config snippet."
+      },
+      "question": "In the Prometheus scrape configuration below, the setting that controls how often Prometheus fetches metrics from targets is called _____.\n\nglobal:\n  scrape_interval: 15s\n  evaluation_interval: 30s",
+      "answer": "scrape_interval",
+      "acceptableAnswers": ["scrape_interval", "scrape interval"],
+      "explanation": "scrape_interval defines how frequently Prometheus scrapes (pulls) metrics from configured targets. In this example, every 15 seconds. evaluation_interval is a separate setting that controls how often Prometheus evaluates recording rules and alerting rules — it does not affect scrape frequency. Confusing these two intervals is a common mistake. scrape_interval = 'how often to collect data'; evaluation_interval = 'how often to run rules against collected data'.",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/configuration/configuration/#configuration",
+        "https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config"
+      ],
+      "misconceptionTargeted": "scrape_interval vs evaluation_interval confusion"
+    },
+    {
+      "id": "PCA-007",
+      "domain": "Observability Concepts",
+      "subtopic": "Metrics vs traces",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 4, "styleConformance": 5, "difficulty": 3, "ambiguity": 5 },
+        "issues": [
+          "Minor: Option C ('TSDB vs graph database') is a reasonable-sounding distractor. Option D could be slightly more plausible — 'structured log entries with timestamps' partially overlaps with structured logging concepts which could genuinely confuse a beginner."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "Which statement correctly distinguishes metrics from traces in an observability stack?",
+      "options": [
+        "Metrics are numeric measurements aggregated over time; traces track the path of a single request across services",
+        "Metrics track the path of a single request across services; traces are numeric measurements aggregated over time",
+        "Metrics and traces are identical signals — the difference is only in storage backend (TSDB vs graph database)",
+        "Metrics are structured log entries with timestamps; traces are metric samples collected at fixed intervals"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Metrics are numeric values (counters, gauges, histograms) aggregated over time, optimized for alerting and dashboards. Traces represent the end-to-end journey of a request through distributed services, composed of spans with timing and context.",
+        "Incorrect. This reverses the definitions. Metrics are numeric aggregates; traces follow request paths. Swapping these terms is a common terminology confusion in observability.",
+        "Incorrect. Metrics and traces are fundamentally different observability signals with different data models, storage requirements, and use cases. Metrics are time-series numbers; traces are directed acyclic graphs of spans.",
+        "Incorrect. This confuses metrics with structured logs. Metrics are numeric values (not log entries), and traces are not metric samples. Logs, metrics, and traces are the three distinct pillars of observability."
+      ],
+      "overall_explanation": "The three pillars of observability are logs, metrics, and traces. Metrics provide aggregated numeric data (e.g., request count, latency percentiles) ideal for alerting and trend analysis. Traces provide request-level visibility across distributed services, showing exactly where time is spent. Logs provide detailed event records. Each signal type serves different debugging needs — metrics tell you 'something is wrong,' traces tell you 'where it went wrong,' and logs tell you 'why it went wrong.'",
+      "references": [
+        "https://prometheus.io/docs/introduction/overview/",
+        "https://opentelemetry.io/docs/concepts/signals/"
+      ],
+      "misconceptionTargeted": "Metrics vs traces definitions reversed"
+    },
+    {
+      "id": "PCA-008",
+      "domain": "Observability Concepts",
+      "subtopic": "Observability vs monitoring",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": "N/A", "styleConformance": 3, "difficulty": 3, "ambiguity": 4 },
+        "issues": [
+          "Style is 'scenario_based_style' but the question is a pure definition/contrast statement, not a scenario. More accurately fits terminology_reversal_style.",
+          "Minor ambiguity: some practitioners might answer 'monitoring' if they misread the sentence structure, but the sentence is clear enough with the contrast clause."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "_____ is the ability to understand the internal state of a system by examining its external outputs (logs, metrics, traces), while monitoring is the practice of collecting and checking predefined indicators against known failure modes.",
+      "answer": "Observability",
+      "acceptableAnswers": ["Observability", "observability"],
+      "explanation": "Observability and monitoring are related but distinct concepts. Monitoring answers 'is the system working?' by checking known metrics against thresholds (known-unknowns). Observability answers 'why is the system broken?' by enabling exploration of system state through telemetry data — it lets you diagnose novel, unpredicted failures (unknown-unknowns). Prometheus primarily provides the metrics pillar of observability, enabling both monitoring (alert rules on known thresholds) and observability (ad-hoc PromQL queries to explore system behavior).",
+      "references": [
+        "https://prometheus.io/docs/introduction/overview/"
+      ],
+      "misconceptionTargeted": "Observability and monitoring are the same thing"
+    },
+    {
+      "id": "PCA-009",
+      "domain": "Instrumentation and Exporters",
+      "subtopic": "Push vs pull models",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 5, "styleConformance": 5, "difficulty": 4, "ambiguity": 5 },
+        "issues": [
+          "Excellent question. The scenario is realistic and well-scoped. All distractors target genuine misconceptions. Option A (decrease scrape_interval) is particularly plausible for beginners. Option C (remote_write misunderstanding) tests a common confusion point. Option D (recording rules misconception) is technically precise."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "A batch job runs every hour, completes in 30 seconds, and terminates. The team wants Prometheus to capture the job's metrics (duration, success/failure, items processed). Given that the default scrape_interval is 15s, what is the recommended approach?",
+      "options": [
+        "Decrease scrape_interval to 1s so Prometheus can catch the job during its brief execution window",
+        "Have the batch job push its metrics to the Pushgateway before exiting, and configure Prometheus to scrape the Pushgateway",
+        "Configure the batch job as a Prometheus remote_write target so it continuously streams metrics",
+        "Use a recording rule to retroactively capture metrics from terminated jobs"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Even at 1s scrape_interval, there is no guarantee Prometheus will scrape during the exact 30-second window. Additionally, such aggressive scraping wastes resources for a job that runs only once per hour. The fundamental issue is that short-lived jobs may terminate between scrapes.",
+        "Correct. The Pushgateway is specifically designed for this use case — short-lived batch jobs push their metrics to the Pushgateway before exiting, and the Pushgateway persists them for Prometheus to scrape at its normal interval. This is the documented recommendation for jobs that cannot be reliably scraped.",
+        "Incorrect. remote_write is a Prometheus server feature for sending collected data to remote storage backends. Batch jobs do not act as remote_write targets — they would need a client library that pushes to the Pushgateway.",
+        "Incorrect. Recording rules evaluate expressions on data that Prometheus has already scraped. If the job terminates before being scraped, no data exists for a recording rule to process."
+      ],
+      "overall_explanation": "The Pushgateway bridges the gap between Prometheus' pull model and short-lived jobs. While Prometheus normally scrapes targets at regular intervals, batch jobs may start and complete between scrapes. The Pushgateway acts as a metrics cache: the job pushes its final metrics there, and Prometheus scrapes the Pushgateway. Important caveat: the Pushgateway should only be used for batch jobs — long-running services should expose their own /metrics endpoint for direct scraping.",
+      "references": [
+        "https://prometheus.io/docs/practices/pushing/",
+        "https://prometheus.io/docs/instrumenting/pushing/"
+      ],
+      "misconceptionTargeted": "How to handle short-lived jobs in a pull-based system"
+    },
+    {
+      "id": "PCA-010",
+      "domain": "Instrumentation and Exporters",
+      "subtopic": "Exporters (Node Exporter, etc.)",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": "N/A", "styleConformance": 5, "difficulty": 5, "ambiguity": 5 },
+        "issues": [],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. Changed style from 'yaml_config_style' to 'terminology_reversal_style' since the question contains no YAML."
+      },
+      "question": "To monitor Linux host-level metrics (CPU, memory, disk, network) with Prometheus, the recommended exporter is the _____.",
+      "answer": "Node Exporter",
+      "acceptableAnswers": ["Node Exporter", "node_exporter", "node exporter", "prometheus node exporter"],
+      "explanation": "The Node Exporter is the official Prometheus exporter for hardware and OS-level metrics on Linux hosts. It exposes metrics like node_cpu_seconds_total, node_memory_MemAvailable_bytes, node_disk_io_time_seconds_total, and node_network_receive_bytes_total. It runs as a daemon on each host and exposes metrics on port 9100 by default. For Windows hosts, the equivalent is the Windows Exporter. The Node Exporter is distinct from application-level exporters — it focuses solely on infrastructure metrics.",
+      "references": [
+        "https://prometheus.io/docs/guides/node-exporter/",
+        "https://github.com/prometheus/node_exporter"
+      ],
+      "misconceptionTargeted": "Understanding which exporter provides host-level metrics"
+    },
+    {
+      "id": "PCA-011",
+      "domain": "Alerting & Dashboarding",
+      "subtopic": "Alert rules and expressions",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": 5, "styleConformance": 5, "difficulty": 5, "ambiguity": 4 },
+        "issues": [
+          "Excellent question. Tests multiple concepts simultaneously: PromQL ratio pattern, threshold representation (decimal vs percentage), 'for' clause semantics, and aggregation necessity. All four options are syntactically plausible.",
+          "Minor: Option B explanation says 'increase() would produce a valid ratio' — this is technically correct (increase ratio equals rate ratio for same window), but the explanation could note this more clearly to avoid confusing learners who think increase-based ratios are fundamentally different.",
+          "Option D is a particularly strong distractor — the per-series ratio without sum() is a genuine and dangerous anti-pattern in production alerting."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "You want to fire an alert when the 5-minute error rate exceeds 5% of total requests, and the condition must persist for 10 minutes before firing. Which alerting rule configuration is correct?",
+      "options": [
+        "alert: HighErrorRate\nexpr: sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) > 0.05\nfor: 10m\nlabels:\n  severity: critical",
+        "alert: HighErrorRate\nexpr: sum(increase(http_requests_total{status=~\"5..\"}[5m])) / sum(increase(http_requests_total[5m])) > 5\nfor: 10m\nlabels:\n  severity: critical",
+        "alert: HighErrorRate\nexpr: sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) > 0.05\npending: 10m\nlabels:\n  severity: critical",
+        "alert: HighErrorRate\nexpr: rate(http_requests_total{status=~\"5..\"}[5m]) / rate(http_requests_total[5m]) > 0.05\nfor: 10m\nlabels:\n  severity: critical"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. The expression calculates error ratio using rate() on both numerator and denominator, comparing against 0.05 (5%). sum() aggregates across all label dimensions. The 'for: 10m' clause means the condition must be continuously true for 10 minutes before the alert fires (transitions from pending to firing).",
+        "Incorrect. The threshold is > 5, which means > 500%. The ratio should be compared against 0.05 for 5%. Also, while increase() would produce a valid ratio, using rate() is more standard for ratio calculations as it normalizes per-second.",
+        "Incorrect. There is no 'pending' field in Prometheus alerting rules. The correct field name is 'for', which controls how long the condition must be true before the alert fires.",
+        "Incorrect. Without sum(), the expression computes the ratio per individual time series (per label combination). A single endpoint with 100% errors could fire the alert even if overall error rate is low. sum() is needed to aggregate across all series for a global error rate."
+      ],
+      "overall_explanation": "Alert rules combine PromQL expressions with the 'for' duration to prevent flapping. The 'for' clause creates a pending period — the alert only fires after the condition is continuously true for the specified duration. For error rate alerts, the standard pattern is: ratio of error rate to total rate using sum(rate(...)) for both numerator and denominator, compared against a decimal threshold (0.05 = 5%, not 5).",
+      "references": [
+        "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/",
+        "https://prometheus.io/docs/practices/alerting/"
+      ],
+      "misconceptionTargeted": "Alert rule syntax: 'for' vs nonexistent 'pending', threshold as decimal"
+    },
+    {
+      "id": "PCA-012",
+      "domain": "Alerting & Dashboarding",
+      "subtopic": "Alert Manager configuration",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": { "technicalAccuracy": 5, "distractorPlausibility": "N/A", "styleConformance": 4, "difficulty": 3, "ambiguity": 5 },
+        "issues": [
+          "The question provides enough context clues (deduplicating, grouping, routing) to guide the answer without being trivially obvious. The explanation is thorough and covers all five Alertmanager responsibilities.",
+          "Minor: Style is scenario_based but it reads more like a definition question. However, the architectural framing ('In Prometheus architecture, the component responsible for...') gives it enough context."
+        ],
+        "suggestedFixes": [],
+        "reviewedAt": "2026-03-12"
+      },
+      "question": "In Prometheus architecture, the component responsible for deduplicating, grouping, and routing fired alerts to notification channels (email, Slack, PagerDuty) is called the _____.",
+      "answer": "Alertmanager",
+      "acceptableAnswers": ["Alertmanager", "alertmanager", "AlertManager", "Alert Manager"],
+      "explanation": "The Alertmanager is a separate component in the Prometheus ecosystem that handles alerts sent by the Prometheus server. Its key responsibilities are: (1) deduplication — merging duplicate alerts from multiple Prometheus instances, (2) grouping — combining related alerts into a single notification, (3) routing — directing alerts to the correct receiver (Slack, email, PagerDuty, etc.) based on label matching, (4) silencing — temporarily muting alerts during maintenance, (5) inhibition — suppressing certain alerts when related alerts are already firing. Prometheus evaluates alert rules but does not send notifications directly — it forwards firing alerts to the Alertmanager.",
+      "references": [
+        "https://prometheus.io/docs/alerting/latest/alertmanager/",
+        "https://prometheus.io/docs/alerting/latest/overview/"
+      ],
+      "misconceptionTargeted": "Understanding the role separation between Prometheus server and Alertmanager"
+    }
+  ]
+}

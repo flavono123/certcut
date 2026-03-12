@@ -1,0 +1,438 @@
+{
+  "exam": "KCNA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "KCNA-001",
+      "domain": "Kubernetes Fundamentals",
+      "subtopic": "Pods, Deployments, Services",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Technically flawless. All four options present distinct relationship models between Pod and container — the reversal pattern is well executed. Option A (alias/interchangeable) targets the most common beginner misconception. Option C cleanly inverts the hierarchy. Option D inverts the containment. Correct answer (B) is precise and complete. Foundational difficulty is appropriate for this core concept. No ambiguity."
+      },
+      "question": "Which statement correctly describes the relationship between a Pod and a container in Kubernetes?",
+      "options": [
+        "A Pod is an alias for a single container; they are interchangeable terms",
+        "A Pod is the smallest deployable unit that wraps one or more containers sharing network and storage",
+        "A container is the smallest deployable unit that wraps one or more Pods",
+        "A Pod runs inside a container and shares the container's lifecycle"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. A Pod is not an alias for a container. While a Pod often contains a single container, the concepts are distinct. A Pod can contain multiple containers (sidecar pattern, init containers).",
+        "Correct. A Pod is Kubernetes' smallest deployable unit. It encapsulates one or more containers that share the same network namespace (same IP, localhost communication) and can mount shared volumes.",
+        "Incorrect. This reverses the relationship. Containers run inside Pods, not the other way around. A container cannot wrap Pods.",
+        "Incorrect. This inverts the actual hierarchy. Containers run inside a Pod, not Pods inside containers. The Pod defines the shared execution environment for its containers."
+      ],
+      "overall_explanation": "The misconception 'Pod = Container' is extremely common among Kubernetes beginners. While many Pods contain exactly one container, understanding that a Pod is a wrapper that can hold multiple tightly-coupled containers is fundamental. Containers within a Pod share the same network namespace (communicate via localhost) and can share volumes, which enables patterns like sidecar proxies, log collectors, and init containers.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/workloads/pods/",
+        "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/"
+      ],
+      "misconceptionTargeted": "Pod = Container"
+    },
+    {
+      "id": "KCNA-002",
+      "domain": "Kubernetes Fundamentals",
+      "subtopic": "Pods, Deployments, Services",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 4,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 4
+        },
+        "comments": "Technically accurate — ClusterIP is indeed internal-only. Good scenario setup with realistic symptoms. Minor note: Option A (readiness probe) is plausible as a distractor but the question explicitly states 'Pods are running and healthy', which weakens it slightly since a careful reader would eliminate it immediately. Option C correctly notes externalTrafficPolicy only applies to NodePort/LoadBalancer. Option D is a reasonable distractor about manual endpoints. One minor ambiguity concern: Option A could be partially argued — if Pods have no readiness probe, they are still added to endpoints by default (readiness probe absence means always ready), so the distractor explanation could be more precise. However, the correct answer is unambiguously B."
+      },
+      "question": "You deployed a web application using a Deployment with 3 replicas and created a Service to expose it. Users outside the cluster report they cannot access the application, but Pods are running and healthy. The Service is defined with type: ClusterIP. What is the most likely cause and fix?",
+      "options": [
+        "The Pods have no readiness probe, so the Service cannot find them. Add a readiness probe to the Deployment.",
+        "ClusterIP Services are only reachable from within the cluster. Change the Service type to NodePort or LoadBalancer for external access.",
+        "The Deployment needs to set externalTrafficPolicy: Local to allow outside traffic.",
+        "ClusterIP Services require a manual endpoint list. Add the Pod IPs to the Service's endpoints."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While readiness probes affect whether endpoints are added to a Service, the question states Pods are running and healthy. The core issue is the Service type, not endpoint readiness.",
+        "Correct. A ClusterIP Service is only accessible from within the cluster's internal network. To expose an application externally, you need NodePort (exposes on each node's IP at a static port), LoadBalancer (provisions a cloud load balancer), or an Ingress resource.",
+        "Incorrect. externalTrafficPolicy is a field on NodePort/LoadBalancer Services that controls how external traffic is routed to nodes. It does not apply to ClusterIP Services and is not the cause of external inaccessibility.",
+        "Incorrect. Services use label selectors to automatically discover matching Pods and populate the Endpoints object. Manual endpoint management is not required and would defeat the purpose of dynamic service discovery."
+      ],
+      "overall_explanation": "This scenario targets the common confusion around Service types. ClusterIP (the default type) creates an internal-only virtual IP. For external access, you must use NodePort, LoadBalancer, or place an Ingress in front. Understanding the three Service types and when to use each is a core KCNA topic.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
+        "https://kubernetes.io/docs/tasks/access-application-cluster/service-access-application-cluster/"
+      ],
+      "misconceptionTargeted": "Service type confusion (ClusterIP vs NodePort vs LoadBalancer)"
+    },
+    {
+      "id": "KCNA-003",
+      "domain": "Kubernetes Fundamentals",
+      "subtopic": "Kubernetes architecture (control plane, nodes)",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": "N/A (fill_blank)",
+          "styleConformance": 4,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Technically correct — Deployment -> ReplicaSet -> Pod is the actual chain. The fill_blank has only one defensible answer (ReplicaSet). The acceptableAnswers list is comprehensive. Style conformance is slightly lower because the terminology_reversal_style is designed for MCQs with reversed terminology in options — in fill_blank format, the 'reversal' aspect is the statement itself correcting the misconception that Deployment directly manages Pods. This is an acceptable adaptation. The subtopic is listed as 'Kubernetes architecture (control plane, nodes)' but the question is more about workload management (Deployments/ReplicaSets) — consider changing subtopic to 'Pods, Deployments, Services' for accuracy."
+      },
+      "question": "A Deployment does not directly manage Pods. Instead, a Deployment creates and manages a _____, which in turn manages the Pods.",
+      "answer": "ReplicaSet",
+      "acceptableAnswers": ["ReplicaSet", "replicaset", "ReplicaSet (RS)", "replica set"],
+      "explanation": "Deployments manage Pods through an intermediary: the ReplicaSet. When you create a Deployment, the Deployment controller creates a ReplicaSet, and the ReplicaSet controller creates and monitors the Pods. This two-level hierarchy is what enables rolling updates — the Deployment creates a new ReplicaSet with the updated Pod template, scales it up, and scales the old ReplicaSet down. Understanding the chain Deployment → ReplicaSet → Pod is critical because it explains why you see ReplicaSet objects in your cluster even though you never created them directly.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+        "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+      ],
+      "misconceptionTargeted": "Deployment directly manages Pods"
+    },
+    {
+      "id": "KCNA-004",
+      "domain": "Kubernetes Fundamentals",
+      "subtopic": "Pods, Deployments, Services",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Excellent yaml_config_style question. The YAML is syntactically valid. The label mismatch (app: frontend vs app: web-frontend) is a realistic debugging scenario. Each distractor targets a plausible but incorrect theory: Option A (port vs targetPort confusion — very common misconception), Option C (missing type field — tests knowledge of defaults), Option D (missing protocol field — tests knowledge of defaults). All distractors are clearly wrong to an expert. No ambiguity — the selector mismatch is the only issue. Intermediate difficulty is well-calibrated for a question requiring YAML reading plus understanding of the selector mechanism."
+      },
+      "question": "A team discovers that their Service is not routing traffic to any Pods, even though the Pods are Running. The Service YAML is shown below. Which option correctly identifies the problem?\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: web-svc\nspec:\n  selector:\n    app: frontend\n  ports:\n    - port: 80\n      targetPort: 8080\n```\n\nThe Deployment's Pod template has labels: `app: web-frontend, tier: frontend`.",
+      "options": [
+        "The targetPort should match the Service port (80), not the container port",
+        "The Service selector 'app: frontend' does not match the Pod label 'app: web-frontend', so no endpoints are created",
+        "The Service is missing a 'type' field and will not work without explicitly setting it to ClusterIP",
+        "The ports section needs a 'protocol: TCP' field or the Service will not route traffic"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. The targetPort correctly refers to the port the container is listening on (8080). The Service port (80) is the port the Service exposes — they do not need to match.",
+        "Correct. The Service selector 'app: frontend' must exactly match a label on the Pod. The Pod has 'app: web-frontend', which is a different value. This mismatch means the Service discovers zero endpoints and routes no traffic. The fix is to change the selector to 'app: web-frontend' or update the Pod label to 'app: frontend'.",
+        "Incorrect. The type field defaults to ClusterIP if omitted. A Service works perfectly well without an explicit type declaration.",
+        "Incorrect. The protocol field defaults to TCP if omitted. Most HTTP-based Services work fine without specifying it explicitly."
+      ],
+      "overall_explanation": "Services use label selectors to dynamically discover Pods — not direct references. The selector must exactly match the Pod's labels. This question targets the misconception that Services connect directly to Pods. In reality, the connection is indirect: Service → label selector → matching Pod endpoints. Label mismatches are one of the most common causes of 'Service not routing traffic' issues in practice.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/services-networking/service/#services-in-kubernetes",
+        "https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors"
+      ],
+      "misconceptionTargeted": "Service directly connects to Pod (ignoring label selector mechanism)"
+    },
+    {
+      "id": "KCNA-005",
+      "domain": "Container Orchestration",
+      "subtopic": "Resource management (CPU, memory)",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 4,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Technically accurate — OOMKilled is exclusively a memory limit issue. The YAML is valid. Option A is a strong distractor targeting the misconception that OOM relates to CPU. Option C is weaker — removing requests does not remove limits, and most practitioners would know this. Option D is implausible — setting limits to '0' is not standard practice and would be easily eliminated. The correct answer is unambiguous. Good yaml_config_style with a real YAML snippet and diagnosis question."
+      },
+      "question": "A Pod is repeatedly terminated with status OOMKilled. Below is its resource configuration. Which change most directly resolves the issue?\n\n```yaml\nresources:\n  requests:\n    memory: \"256Mi\"\n    cpu: \"250m\"\n  limits:\n    memory: \"256Mi\"\n    cpu: \"500m\"\n```",
+      "options": [
+        "Increase the CPU limit to '1000m' since OOMKilled indicates CPU throttling",
+        "Increase the memory limit above '256Mi' (e.g., '512Mi') since the container is exceeding its memory ceiling",
+        "Remove the memory requests field so the scheduler allocates unlimited memory",
+        "Set memory requests and limits to '0' to disable memory enforcement"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. OOMKilled stands for Out Of Memory Killed. It is triggered when a container exceeds its memory limit, not its CPU limit. CPU exhaustion causes throttling, not termination.",
+        "Correct. OOMKilled means the container's actual memory usage exceeded its memory limit (256Mi). The fix is to raise the memory limit to accommodate the application's working set. Setting requests equal to limits (as in the original) creates a Guaranteed QoS class, which is fine — but the limit value itself is too low.",
+        "Incorrect. Removing memory requests does not remove the limit. The container would still be killed when it exceeds the 256Mi limit. Furthermore, removing requests would change the QoS class from Guaranteed to Burstable.",
+        "Incorrect. Setting limits to '0' is not a valid approach for resolving OOM issues. In Kubernetes, if no memory limit is set, the container can use all node memory and potentially destabilize other workloads."
+      ],
+      "overall_explanation": "This question targets the misconception that resource requests and limits serve the same purpose. Requests determine scheduling (the scheduler ensures the node has at least that capacity), while limits set the hard ceiling (the container is killed or throttled if it exceeds). OOMKilled specifically means memory limit exceeded. Separately, CPU limit exceedance causes throttling, not termination.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/"
+      ],
+      "misconceptionTargeted": "resource requests = limits confusion; OOMKilled misattribution"
+    },
+    {
+      "id": "KCNA-006",
+      "domain": "Container Orchestration",
+      "subtopic": "Scheduling and scaling",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": "N/A (fill_blank)",
+          "styleConformance": 4,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Technically correct. The only way to schedule a Pod onto a tainted node is via a matching toleration. The answer is unambiguous — 'toleration' or 'tolerations' are the only defensible responses. The style is labeled scenario_based but the question is more of a concept recall with a thin scenario wrapper (just a node with a taint). For a true scenario_based_style, a richer context describing why the Pod is Pending and asking what to add would be more appropriate. However, for a foundational fill_blank this level of scenario is acceptable. The explanation is thorough and correctly notes that tolerations do not guarantee scheduling."
+      },
+      "question": "A node has the taint `gpu=true:NoSchedule`. For a Pod to be scheduled on this node, the Pod spec must include a matching _____.",
+      "answer": "toleration",
+      "acceptableAnswers": ["toleration", "tolerations", "Toleration"],
+      "explanation": "Taints are applied to nodes to repel Pods that do not explicitly tolerate them. A taint with the effect NoSchedule prevents any Pod from being scheduled on the node unless the Pod has a matching toleration in its spec. The toleration must match the taint's key, value, and effect. This is a common source of confusion: taints push Pods away from nodes, while tolerations allow specific Pods to be scheduled despite the taint. Note that a toleration does not guarantee scheduling on the tainted node — it only permits it. To ensure a Pod lands on a specific node, you would combine tolerations with nodeAffinity or nodeSelector.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+      ],
+      "misconceptionTargeted": "taints and tolerations direction confusion"
+    },
+    {
+      "id": "KCNA-007",
+      "domain": "Cloud Native Architecture",
+      "subtopic": "Microservices architecture",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Excellent terminology_reversal_style execution. Each option is a permutation of three dimensions (coupling, data ownership, deployment lifecycle) with exactly one option having all three correct. This is the canonical pattern for terminology_reversal_style — mixing correct and incorrect trait labels. All distractors are plausible because they each contain at least one correct trait. Option C (loosely coupled + shared DB + synchronized releases) is particularly good because it partially matches microservices vocabulary. No ambiguity — only option B has all three traits correct. Foundational difficulty is appropriate for a conceptual question about microservices principles."
+      },
+      "question": "Which combination of traits best characterizes a cloud native application built on microservices principles?",
+      "options": [
+        "Tightly coupled services with shared databases and synchronized deployments",
+        "Loosely coupled services with independent data stores and independent deployment lifecycles",
+        "Loosely coupled services with a shared monolithic database and synchronized releases",
+        "Tightly coupled services with independent data stores and independent deployment lifecycles"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Tight coupling and shared databases are hallmarks of monolithic architecture, not microservices. Synchronized deployments negate the independence benefit of microservices.",
+        "Correct. Microservices are loosely coupled (communicate via well-defined APIs, minimal direct dependencies), own their data (each service manages its own data store), and can be deployed independently without coordinating with other services.",
+        "Incorrect. While loose coupling is correct, a shared monolithic database creates tight data coupling between services. Synchronized releases also contradict the independent deployability principle.",
+        "Incorrect. Tight coupling contradicts the fundamental microservices principle. Even with independent data stores, tightly coupled services cannot evolve or scale independently."
+      ],
+      "overall_explanation": "This question uses terminology reversal by combining correct and incorrect traits across options. The three pillars of microservices are: (1) loose coupling — services interact through APIs, not shared internals; (2) independent data ownership — each service controls its own persistence; (3) independent deployability — services can be updated, scaled, and released without coordinating with others. Mixing one correct trait with incorrect ones (e.g., loosely coupled + shared database) creates plausible-sounding but fundamentally wrong combinations.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/overview/",
+        "https://kubernetes.io/docs/concepts/services-networking/service/"
+      ],
+      "misconceptionTargeted": "Conflating microservices traits with monolithic patterns"
+    },
+    {
+      "id": "KCNA-008",
+      "domain": "Cloud Native Application Delivery",
+      "subtopic": "GitOps principles",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Revised: merged formerly similar B/C into one clear correct answer referencing OpenGitOps spec. Replaced empty slot with a new plausible distractor about partial principle compliance. All four options are now clearly distinguishable."
+      },
+      "question": "A team stores their Kubernetes manifests in a Git repository and uses a CI pipeline that runs `kubectl apply` against the cluster whenever a commit is pushed. A colleague claims this is a GitOps workflow. What is the most accurate assessment?",
+      "options": [
+        "This is a valid GitOps workflow because Git is used as the source of truth and changes are applied automatically",
+        "According to the OpenGitOps specification, this is not GitOps because it uses a push model; GitOps requires a software agent that pulls desired state from the state store and continuously reconciles",
+        "This is GitOps but incomplete — it follows 3 of the 4 principles (declarative, versioned, pulled automatically) but lacks continuous reconciliation",
+        "This is GitOps only if the pipeline also runs `kubectl diff` before applying to detect drift"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While Git is used as a source of truth, using a CI pipeline to push changes to the cluster is a push-based model, which violates the OpenGitOps specification's requirement that desired state should be pulled automatically by a software agent.",
+        "Correct. According to the OpenGitOps specification (the CNCF-endorsed standard), GitOps requires four principles: (1) declarative, (2) versioned and immutable, (3) pulled automatically, and (4) continuously reconciled. A CI pipeline pushing kubectl apply meets principles 1 and 2 but fails on 3 (pull-based) and 4 (continuous reconciliation). GitOps agents (like Argo CD or Flux) continuously pull desired state and reconcile drift.",
+        "Incorrect. This workflow does NOT satisfy the 'pulled automatically' principle either. A CI pipeline triggered by a Git push is a push-based model — the cluster is not pulling desired state. The workflow only satisfies 2 of the 4 principles (declarative and versioned/immutable).",
+        "Incorrect. Adding kubectl diff improves visibility into changes but does not convert the workflow to GitOps. The core requirement is an agent-driven pull model with continuous reconciliation, not a pipeline-driven push model with diff checking."
+      ],
+      "overall_explanation": "GitOps is defined by four principles from the OpenGitOps specification: (1) declarative — desired state is expressed declaratively; (2) versioned and immutable — Git as single source of truth; (3) pulled automatically — agents pull desired state; (4) continuously reconciled — agents detect and correct drift. A CI pipeline running kubectl apply meets principles 1 and 2 but fails on 3 and 4. This distinction between push-based CI/CD and pull-based GitOps is a critical concept for the KCNA exam.",
+      "references": [],
+      "misconceptionTargeted": "Push-based CI/CD confused with GitOps"
+    },
+    {
+      "id": "KCNA-009",
+      "domain": "Cloud Native Observability",
+      "subtopic": "Logs, metrics, and traces",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Excellent terminology_reversal_style execution. Each option permutes the roles of metrics, logs, and traces. Option B is the only one with all three correctly assigned. Distractors are strong — each contains plausible-sounding but reversed role assignments. No ambiguity: traces track request paths with per-span timing, metrics provide aggregate measurements, logs give event-level context. Intermediate difficulty is appropriate."
+      },
+      "question": "A team wants to understand why a specific API request is slow across their microservices. Which combination of observability signals and their purposes is correct?",
+      "options": [
+        "Metrics show the request path across services; traces measure aggregate latency percentiles; logs record per-service resource utilization",
+        "Traces show the request path across services with per-span timing; metrics measure aggregate latency percentiles and error rates; logs provide detailed event-level context for debugging",
+        "Logs show the request path across services; metrics provide event-level context; traces measure aggregate error rates",
+        "Traces measure aggregate latency percentiles; logs show the request path across services; metrics provide detailed event-level context"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This reverses the roles of metrics and traces. Metrics provide aggregate measurements (e.g., p99 latency), not individual request paths. Traces follow a single request across services. Logs do not measure resource utilization — that is the role of metrics.",
+        "Correct. The three pillars of observability each serve a distinct purpose: traces follow a single request across service boundaries with timing per span; metrics provide aggregated numerical measurements (latency percentiles, error rates, throughput); logs capture discrete events with rich contextual detail for root-cause analysis.",
+        "Incorrect. This swaps the roles of all three signals. Logs are discrete event records, not request path visualizers. Metrics are numerical aggregates, not event-level context. Traces track request flow, not aggregate error rates.",
+        "Incorrect. This reverses traces and metrics. Traces follow individual requests across services (not aggregate percentiles), and metrics provide aggregate numerical data (not event-level context). Logs do not show cross-service request paths."
+      ],
+      "overall_explanation": "The three pillars of observability — metrics, logs, and traces — are foundational to the Cloud Native Observability domain. A common misconception is conflating their roles. Metrics are aggregated numerical time-series (counters, gauges, histograms) ideal for alerting and dashboards. Logs are discrete, timestamped event records with unstructured or structured detail. Traces are end-to-end records of a request's journey through distributed services, composed of spans with timing and metadata. Understanding when to use each signal is essential: metrics for 'what is broken', traces for 'where in the call chain', and logs for 'why it broke'.",
+      "references": [],
+      "misconceptionTargeted": "Conflating roles of metrics, logs, and traces"
+    },
+    {
+      "id": "KCNA-010",
+      "domain": "Cloud Native Architecture",
+      "subtopic": "12-factor app methodology",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": "N/A (fill_blank)",
+          "styleConformance": 4,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 4
+        },
+        "comments": "Technically accurate — Factor III (Config) mandates environment variables. The answer is unambiguous given the context clues ('configuration that differs between deployment environments', 'not in code or config files bundled with the artifact'). acceptableAnswers list is comprehensive. Minor style note: labeled scenario_based_style but the scenario wrapper is thin — it is mostly a definitional recall question. Minor ambiguity concern: a pedantic test-taker might answer 'ConfigMaps' or 'Secrets' (Kubernetes-specific implementations), but the 12-factor methodology explicitly names 'environment variables', and the question references the methodology directly, making 'environment variables' the only defensible answer. Difficulty could arguably be foundational rather than intermediate for KCNA, but acceptable."
+      },
+      "question": "According to the 12-factor app methodology, an application should treat backing services (databases, message queues, caches) as attached resources. Configuration that differs between deployment environments — such as database connection strings — should be stored in _____, not in the application's code or config files bundled with the artifact.",
+      "answer": "environment variables",
+      "acceptableAnswers": ["environment variables", "env vars", "env variables", "the environment", "environment"],
+      "explanation": "The 12-factor app methodology (Factor III: Config) mandates strict separation of configuration from code. Configuration that varies between environments (staging, production) — such as database URLs, API keys, and service credentials — must be stored in environment variables. This ensures the same immutable build artifact can be deployed across environments without modification. In Kubernetes, this maps directly to ConfigMaps and Secrets injected as environment variables or mounted volumes. Storing config in code or bundled files violates this principle because it requires rebuilding or repackaging the artifact for each environment, which also creates security risks when credentials are committed to version control.",
+      "references": [],
+      "misconceptionTargeted": "Bundling environment-specific config into the application artifact"
+    },
+    {
+      "id": "KCNA-011",
+      "domain": "Kubernetes Fundamentals",
+      "subtopic": "Pods, Deployments, Services",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Excellent advanced question. The YAML is syntactically valid with correct apiVersions (v1 for Service, networking.k8s.io/v1 for Ingress). The port mismatch (Ingress backend 8080 vs Service port 80) is the correct root cause — this is a realistic and frequently encountered production issue. Distractors are strong: Option B targets the common port=targetPort misconception, Option C tests ingressClassName knowledge (correctly notes it may default), Option D tests Prefix pathType understanding. All are clearly distinguishable from the correct answer. Genuinely harder than foundational/intermediate questions — requires tracing the full traffic path (Ingress -> Service -> Pod) and understanding port mapping at each hop. No ambiguity."
+      },
+      "question": "A team has the following Service and Ingress configuration. External users report receiving 503 errors when accessing `app.example.com`. The Pods are running, the Service has endpoints, and the Ingress controller (nginx) is healthy. Which option identifies the root cause?\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-svc\nspec:\n  selector:\n    app: myapp\n  ports:\n    - port: 80\n      targetPort: 3000\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: app-ingress\nspec:\n  rules:\n    - host: app.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: app-svc\n                port:\n                  number: 8080\n```",
+      "options": [
+        "The Ingress backend port (8080) does not match the Service port (80). The Ingress must reference the Service's port, not the container's targetPort. Change the Ingress backend port to 80.",
+        "The Service targetPort (3000) must equal the Service port (80). Change targetPort to 80 to fix the routing.",
+        "The Ingress is missing an `ingressClassName` field. Without it, no Ingress controller will process the resource and traffic will not be routed.",
+        "The Ingress pathType should be 'Exact' instead of 'Prefix' for the root path '/'. Prefix matching does not work for root paths."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. The Ingress backend `service.port.number` must match the Service's `port` field (80), not the container's `targetPort` (3000). The Ingress routes traffic to the Service on port 80, and the Service then forwards to the container's targetPort 3000. By specifying 8080, the Ingress attempts to reach the Service on a port it does not expose, resulting in 503 errors from the Ingress controller.",
+        "Incorrect. The Service port and targetPort do not need to match. The `port` (80) is what clients (including the Ingress) use to reach the Service. The `targetPort` (3000) is the port the container listens on. This separation is by design — it allows exposing standard ports (80) while containers listen on application-specific ports (3000).",
+        "Incorrect. While `ingressClassName` is recommended, many clusters have a default IngressClass configured. The question states the Ingress controller is healthy, implying it is processing the Ingress resource. The absence of `ingressClassName` alone would not cause 503 errors if the controller is the default.",
+        "Incorrect. Prefix pathType with '/' matches all paths starting with '/', which includes the root. This is the most common configuration and works correctly. Exact would only match literally '/' and nothing else."
+      ],
+      "overall_explanation": "This question targets two common misconceptions simultaneously: (1) that port and targetPort must be identical, and (2) confusion between the Ingress resource and the Ingress controller. The Ingress backend port must reference the Service's exposed port, not the container's targetPort. The traffic flow is: Client → Ingress Controller → Service:port → Pod:targetPort. When the Ingress specifies a port the Service does not expose, the Ingress controller cannot establish a backend connection and returns 503. This is a frequent real-world debugging scenario that requires understanding the full request path through Ingress → Service → Pod.",
+      "references": [],
+      "misconceptionTargeted": "port와 targetPort가 반드시 동일해야 한다; Ingress controller와 Ingress resource 혼동"
+    },
+    {
+      "id": "KCNA-012",
+      "domain": "Container Orchestration",
+      "subtopic": "Pod lifecycle and management",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "comments": "Outstanding advanced scenario question that tests multiple concepts simultaneously: readiness probe default behavior, the distinction between readiness and liveness probes, and the minReadySeconds misconception. The two-part structure (evaluate colleague's claim + identify fix) adds genuine complexity beyond intermediate level. Option A is an excellent distractor because the colleague's claim sounds reasonable to someone unfamiliar with the actual default behavior. Option C compounds two misconceptions (mandatory readiness probes + liveness for traffic control). Option D targets the minReadySeconds confusion which is a real-world pitfall. No ambiguity — the correct answer precisely addresses both parts of the question."
+      },
+      "question": "A team deploys a new version of their application using a Deployment with a rolling update strategy. During the rollout, users intermittently receive errors because some new Pods start receiving traffic before the application is fully initialized (the app takes 15 seconds to warm up its cache). The team believes they need a readiness probe to fix this. They also have a colleague who claims that without a readiness probe, the Service cannot discover the Pods at all. Which assessment is correct, and what is the appropriate fix?",
+      "options": [
+        "The colleague is correct: without a readiness probe, the Service cannot add Pods to its endpoints. Add a readiness probe with an initialDelaySeconds of 15.",
+        "The colleague is wrong: without a readiness probe, Pods are considered ready as soon as all containers start. Add a readiness probe (e.g., HTTP GET on the health endpoint) so the Service only routes traffic to Pods that have completed initialization.",
+        "The colleague is correct: readiness probes are mandatory for Services to function. Additionally, add a liveness probe with a 15-second delay to prevent premature traffic routing.",
+        "Neither a readiness nor liveness probe is needed. Configure a `minReadySeconds: 15` on the Deployment to delay traffic routing to new Pods."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Without a readiness probe, Kubernetes considers containers ready as soon as they enter the Running state. The Service will still add these Pods to its endpoints. The misconception that 'no readiness probe = Service cannot find Pods' is false — the opposite is true: without a readiness probe, Pods are always considered ready.",
+        "Correct. When no readiness probe is defined, Kubernetes marks containers as ready immediately upon starting. The Service adds them to endpoints right away, which causes the premature traffic issue. Adding a readiness probe (e.g., `httpGet` on a `/healthz` endpoint that returns 200 only after cache warmup) ensures the Service only routes traffic to Pods that are genuinely ready to serve requests.",
+        "Incorrect. Readiness probes are not mandatory for Services to function — Services work without them by treating all running Pods as ready. Additionally, liveness probes control container restart behavior (killing unresponsive containers), not traffic routing. Using a liveness probe to control traffic routing is a common anti-pattern.",
+        "Incorrect. `minReadySeconds` controls the minimum time a Pod must be ready (without any readiness probe failure) before it is considered available for the Deployment's rollout progress. It does not delay traffic routing by the Service. The Service adds endpoints based on readiness status, not `minReadySeconds`."
+      ],
+      "overall_explanation": "This question targets the misconception that 'readiness probe 없으면 Service가 Pod를 못 찾는다' (without a readiness probe, a Service cannot discover Pods). The reality is the opposite: without a readiness probe, all running containers are assumed ready, and the Service immediately adds them to endpoints. This causes premature traffic routing when applications need warmup time. Readiness probes exist to gate traffic — they tell Kubernetes 'this Pod is not yet ready to serve' even though the container is running. The liveness/readiness probe distinction is also critical: liveness controls restart behavior, readiness controls traffic routing. Confusing these is a common source of production issues.",
+      "references": [],
+      "misconceptionTargeted": "readiness probe 없으면 Service가 Pod를 못 찾는다; liveness vs readiness probe 역할 혼동"
+    }
+  ]
+}

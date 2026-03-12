@@ -1,0 +1,417 @@
+{
+  "exam": "KCSA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "KCSA-001",
+      "domain": "Kubernetes Cluster Component Security",
+      "subtopic": "Etcd encryption",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Excellent question. Correctly tests EncryptionConfiguration with aescbc provider. All distractors are technically grounded: option B targets the base64 key requirement, option C tests identity provider understanding, option D tests provider ordering. The overall_explanation about provider ordering for key rotation is a strong pedagogical addition. The apiVersion (apiserver.config.k8s.io/v1) is correct for current Kubernetes versions."
+      },
+      "question": "You need to encrypt Kubernetes Secrets at rest in etcd. Which EncryptionConfiguration snippet correctly configures AES-CBC encryption for Secret resources?",
+      "options": [
+        "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - aescbc:\n          keys:\n            - name: key1\n              secret: <base64-encoded-key>",
+        "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - aescbc:\n          keys:\n            - name: key1\n              secret: <plaintext-key>",
+        "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - identity: {}",
+        "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - secretbox:\n          keys:\n            - name: key1\n              secret: <base64-encoded-key>\n      - aescbc:\n          keys:\n            - name: key1\n              secret: <base64-encoded-key>"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This properly configures aescbc as the encryption provider with a base64-encoded key. The first provider in the list is used for encryption, and this configuration will encrypt all Secret resources at rest in etcd using AES-CBC.",
+        "Incorrect. While the structure is correct, aescbc keys must be base64-encoded. Using a plaintext key will result in a configuration error when the API server attempts to load the EncryptionConfiguration.",
+        "Incorrect. The identity provider performs no encryption — it stores data as-is (plaintext). This is the default behavior and does not satisfy the requirement to encrypt Secrets at rest.",
+        "Incorrect. While both secretbox and aescbc are valid providers, the question asks specifically for AES-CBC encryption. Having secretbox listed first means it would be used for encryption instead of aescbc, since the first provider in the list is the active encryption provider."
+      ],
+      "overall_explanation": "etcd does NOT encrypt data by default. To enable encryption at rest, you must create an EncryptionConfiguration file and pass it to the API server via --encryption-provider-config. The first provider in the providers list is used for encrypting new data; subsequent providers are used only for decryption (supporting key rotation). The identity provider means 'no encryption'. Understanding provider ordering is critical for both security and key rotation scenarios.",
+      "references": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ],
+      "misconceptionTargeted": "etcd encrypted by default"
+    },
+    {
+      "id": "KCSA-002",
+      "domain": "Kubernetes Cluster Component Security",
+      "subtopic": "API Server security",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Solid question on the API server request pipeline. AuthN -> AuthZ -> Admission Control order is correctly tested. Distractor A swaps AuthZ and AC, distractor C swaps AuthN and AuthZ, both are common misconceptions. Distractor D is slightly weaker — the claim about validating webhooks on non-mutating write requests is technically imprecise (validating webhooks run on all operations including GET if configured, but typically only on write ops). However, the explanation correctly notes the statement is 'misleading' rather than fully wrong, which is acceptable."
+      },
+      "question": "A security audit reveals that the Kubernetes API server accepts anonymous requests to certain endpoints. The cluster administrator wants to ensure that all API requests are authenticated, authorized, and validated by admission controllers before being processed. Which statement correctly describes the API server request processing pipeline?",
+      "options": [
+        "Requests pass through Authentication → Admission Control → Authorization, where admission control checks resource quotas before authorization decides access",
+        "Requests pass through Authentication → Authorization → Admission Control, where each stage can independently reject the request",
+        "Requests pass through Authorization → Authentication → Admission Control, where authorization determines the identity before authentication checks permissions",
+        "Requests pass through Authentication → Authorization, and admission control only runs for mutating requests, not for read operations"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. The order is wrong — admission control does not precede authorization. The correct pipeline order is Authentication → Authorization → Admission Control. Admission controllers run after authorization has already approved the request.",
+        "Correct. The API server processes requests in a strict order: (1) Authentication identifies who is making the request, (2) Authorization decides whether the identified user has permission for the requested action, (3) Admission Control validates and/or mutates the request before it is persisted. Each stage can reject the request independently.",
+        "Incorrect. This reverses authentication and authorization. You must first establish identity (authentication) before you can check permissions (authorization). Authorization without knowing who the requester is would be meaningless.",
+        "Incorrect. While admission control is primarily relevant for create/update/delete operations, the statement that it 'only runs for mutating requests' is misleading. Validating admission webhooks also run for non-mutating write requests. More importantly, the complete pipeline description is incomplete — it omits admission control as a distinct stage."
+      ],
+      "overall_explanation": "A common misconception is that API server authentication alone is sufficient for security. In reality, the API server enforces a three-stage pipeline: AuthN (who are you?) → AuthZ (are you allowed?) → Admission Control (is this request valid/compliant?). Each stage serves a distinct purpose and can independently reject a request. Skipping any stage (e.g., anonymous auth enabled, no RBAC, no admission control) weakens the security posture.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/controlling-access/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/authentication/"
+      ],
+      "misconceptionTargeted": "API server auth alone sufficient (wrong-AuthN+AuthZ+admission)"
+    },
+    {
+      "id": "KCSA-003",
+      "domain": "Kubernetes Cluster Component Security",
+      "subtopic": "Kubelet hardening",
+      "style": "yaml_config_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 4,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. The answer 'false' is trivially guessable from context."
+      },
+      "question": "To harden the kubelet against anonymous access, you must set the kubelet configuration flag --anonymous-auth to _____ and configure --authorization-mode to Webhook so that the API server authorizes kubelet API requests.",
+      "answer": "false",
+      "acceptableAnswers": ["false", "False", "FALSE"],
+      "explanation": "By default, some Kubernetes distributions ship kubelet with --anonymous-auth=true, which allows unauthenticated requests to the kubelet API (port 10250). This is a significant security risk because the kubelet API can expose container logs, exec into running containers, and retrieve Pod specs. Setting --anonymous-auth=false forces all requests to present valid credentials. Combined with --authorization-mode=Webhook, the kubelet delegates authorization decisions to the API server, ensuring that only properly authenticated and authorized users can interact with the kubelet.",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/",
+        "https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet/"
+      ],
+      "misconceptionTargeted": "kubelet anonymous-auth default"
+    },
+    {
+      "id": "KCSA-004",
+      "domain": "Kubernetes Security Fundamentals",
+      "subtopic": "Pod Security Standards",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Textbook terminology_reversal question. The PSS/PSA confusion is one of the most tested KCSA topics and this question nails it. Distractor A cleanly reverses the roles of PSS and PSA. Distractor B conflates them. Distractor D reverses the relationship and incorrectly calls PSA a webhook. The correct answer precisely defines PSS (three levels) and PSA (admission controller + namespace labels). Perfectly aligned with domain-hints misconception 'PSS=PSA'."
+      },
+      "question": "Which statement correctly describes the relationship between Pod Security Standards (PSS) and Pod Security Admission (PSA)?",
+      "options": [
+        "PSS defines three enforcement modes (enforce, audit, warn) and PSA defines three security levels (privileged, baseline, restricted)",
+        "PSS and PSA are interchangeable terms for the same Kubernetes feature that restricts Pod privileges",
+        "PSS defines three security levels (privileged, baseline, restricted) and PSA is the built-in admission controller that enforces those levels using namespace labels",
+        "PSA defines the security policies and PSS is the webhook that intercepts Pod creation requests"
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. This reverses the roles of PSS and PSA. PSS defines the security levels (privileged, baseline, restricted), not enforcement modes. PSA provides the enforcement modes (enforce, audit, warn), not security levels.",
+        "Incorrect. PSS and PSA are distinct concepts. PSS is the policy definition (what restrictions apply at each level), while PSA is the enforcement mechanism (how those restrictions are applied to namespaces).",
+        "Correct. Pod Security Standards (PSS) define three progressive security levels: privileged (unrestricted), baseline (minimally restrictive, prevents known escalations), and restricted (hardened). Pod Security Admission (PSA) is the built-in admission controller that enforces PSS levels through namespace labels like pod-security.kubernetes.io/enforce=restricted.",
+        "Incorrect. This reverses the relationship. PSS defines the standards/policies, and PSA is the admission controller — not the other way around. PSA is not a webhook in the traditional sense; it is a built-in admission plugin."
+      ],
+      "overall_explanation": "The PSS/PSA confusion is one of the most common misconceptions in Kubernetes security. Think of it as: PSS = the 'what' (three levels of security policies), PSA = the 'how' (the mechanism to enforce those policies via namespace labels). PSA labels follow the pattern pod-security.kubernetes.io/<mode>=<level>, where mode is enforce/audit/warn and level is privileged/baseline/restricted.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+      ],
+      "misconceptionTargeted": "PSS=PSA (wrong-PSS=policy definition, PSA=enforcement)"
+    },
+    {
+      "id": "KCSA-005",
+      "domain": "Kubernetes Security Fundamentals",
+      "subtopic": "Secrets management",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 4,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Fundamental question testing the critical misconception that Secrets are encrypted. The answer 'base64' is unambiguous and the explanation correctly distinguishes encoding from encryption. Good alignment with domain-hints 'Secrets encrypted by default (wrong-base64 only)'. The explanation's mention of External Secrets Operator adds practical value. Minor note: style is tagged terminology_reversal but it reads more as a concept recall fill_blank — acceptable since the reversal is encoding vs encryption."
+      },
+      "question": "Kubernetes Secrets are not encrypted by default. When stored in etcd without EncryptionConfiguration, Secret data is only _____ encoded, which is trivially reversible and provides no confidentiality.",
+      "answer": "base64",
+      "acceptableAnswers": ["base64", "Base64", "BASE64"],
+      "explanation": "A widespread misconception is that Kubernetes Secrets are encrypted at rest. In reality, Secrets are stored in etcd with their values base64-encoded — not encrypted. Base64 is an encoding scheme (not encryption) that anyone can decode. To actually protect Secrets at rest, you must explicitly configure etcd encryption using an EncryptionConfiguration, or use an external secrets management system (e.g., HashiCorp Vault, AWS Secrets Manager) via solutions like External Secrets Operator. Additionally, RBAC should be used to restrict who can read Secrets, and etcd access should be tightly controlled.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/configuration/secret/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ],
+      "misconceptionTargeted": "Secrets encrypted by default (wrong-base64 only)"
+    },
+    {
+      "id": "KCSA-006",
+      "domain": "Kubernetes Security Fundamentals",
+      "subtopic": "Authorization (RBAC)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Changed option C from ClusterRole+RoleBinding to ClusterRole+ClusterRoleBinding to make it unambiguously wrong (grants cluster-wide access). This eliminates the ambiguity where ClusterRole+RoleBinding is a valid and documented pattern."
+      },
+      "question": "A development team needs read-only access to Pods and Services in the 'staging' namespace, but must not be able to view resources in other namespaces. The security team requires least-privilege access. Which combination of RBAC resources correctly implements this requirement?",
+      "options": [
+        "A ClusterRole with get/list/watch on Pods and Services, bound with a ClusterRoleBinding to the team's Group",
+        "A Role in the 'staging' namespace with get/list/watch on Pods and Services, bound with a RoleBinding in the 'staging' namespace to the team's Group",
+        "A ClusterRole with get/list/watch on Pods and Services, bound with a ClusterRoleBinding to the team's Group",
+        "A Role in the 'staging' namespace with get/list/watch on all resources (*), bound with a RoleBinding in the 'staging' namespace to the team's Group"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. A ClusterRoleBinding grants cluster-wide access. This would allow the team to view Pods and Services in ALL namespaces, violating the requirement to restrict access to only the 'staging' namespace.",
+        "Correct. A namespace-scoped Role with specific resource permissions (get/list/watch on Pods and Services), bound via a RoleBinding in the same namespace, ensures the team can only access the specified resources in the 'staging' namespace. This follows the least-privilege principle.",
+        "Incorrect. A ClusterRoleBinding grants cluster-wide access regardless of the role type. This would allow the team to view Pods and Services in ALL namespaces, violating the requirement to restrict access to only the 'staging' namespace. To restrict access to a single namespace, a RoleBinding (not ClusterRoleBinding) must be used.",
+        "Incorrect. Using wildcard (*) for resources grants access to ALL resource types in the namespace, not just Pods and Services. This violates the least-privilege principle by granting access to Secrets, ConfigMaps, Deployments, and every other resource in the namespace."
+      ],
+      "overall_explanation": "RBAC follows a layered model: Role (namespace-scoped) vs ClusterRole (cluster-scoped), and RoleBinding (namespace-scoped) vs ClusterRoleBinding (cluster-scoped). A common mistake is confusing Role with ClusterRole scope — a ClusterRoleBinding always grants cluster-wide access regardless of the role type. For namespace-restricted access, always use a RoleBinding. The least-privilege principle demands specifying exact resources rather than using wildcards.",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+      ],
+      "misconceptionTargeted": "RBAC Role vs ClusterRole scope"
+    },
+    {
+      "id": "KCSA-007",
+      "domain": "Kubernetes Threat Model",
+      "subtopic": "Privilege escalation",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "comments": "Strong threat-model scenario question. The privilege escalation via Pod creation -> privileged Pod -> node access is a well-known attack path (RBAC good practices doc explicitly warns about this). All distractors are plausible to someone unfamiliar with container isolation boundaries. Minor ambiguity note: the question assumes PSA/PSS is not enforced (otherwise creating a privileged Pod would be blocked), but the scenario doesn't state this explicitly. However, the 'MOST likely' framing and pen-test context make this acceptable — the question tests knowledge of the attack vector, not whether defenses are in place. The reference to RBAC privilege escalation risks page is apt."
+      },
+      "question": "During a penetration test, a tester gains shell access inside a container running as a non-root user. The container's ServiceAccount has permissions to create Pods in the same namespace. Which privilege escalation path is MOST likely available to the attacker?",
+      "options": [
+        "The attacker can directly modify the node's kubelet configuration by writing to the host filesystem from inside the container",
+        "The attacker can create a new privileged Pod mounting the host filesystem, effectively gaining root access to the underlying node",
+        "The attacker can use kubectl exec to access other containers in different namespaces using the ServiceAccount token",
+        "The attacker can escalate to cluster-admin by modifying the ServiceAccount's ClusterRoleBinding from within the container"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Without hostPath volume mounts or privileged mode, a container cannot directly write to the host filesystem. Container isolation prevents access to the node's filesystem by default.",
+        "Correct. If a ServiceAccount can create Pods, an attacker can craft a Pod spec with privileged: true, hostPID: true, and hostPath volume mounts to gain full access to the underlying node. This is one of the most well-known Kubernetes privilege escalation vectors and is why the principle of least privilege for ServiceAccount permissions is critical.",
+        "Incorrect. kubectl exec permissions are controlled by RBAC (create pods/exec verb). Having permission to create Pods does not automatically grant exec access to Pods in other namespaces. ServiceAccount tokens are namespace-scoped by default.",
+        "Incorrect. Modifying ClusterRoleBindings requires cluster-level RBAC permissions (update on clusterrolebindings resource). A ServiceAccount with only Pod creation permissions cannot modify its own RBAC bindings."
+      ],
+      "overall_explanation": "This scenario illustrates why Kubernetes threat modeling must consider transitive privileges. A ServiceAccount that can create Pods effectively has the potential to gain node-level access by creating privileged Pods. This is why: (1) Pod Security Standards/Admission should restrict privileged containers, (2) ServiceAccount permissions should follow least-privilege, and (3) RBAC should be audited for dangerous verb+resource combinations like create pods, create deployments, etc.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/#privilege-escalation-risks",
+        "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+      ],
+      "misconceptionTargeted": "Privilege escalation via ServiceAccount Pod creation"
+    },
+    {
+      "id": "KCSA-008",
+      "domain": "Kubernetes Threat Model",
+      "subtopic": "Persistence attacks",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 5,
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Converted from fill_blank to MCQ with four persistence mechanism options. This eliminates ambiguity and tests which mechanism provides the widest cluster coverage."
+      },
+      "question": "An attacker who has compromised a container with create permissions in the kube-system namespace wants to maintain persistent access across the entire cluster, including new nodes added in the future. Which Kubernetes resource type would be MOST effective for achieving full cluster coverage?",
+      "options": [
+        "A DaemonSet in the kube-system namespace, which runs a Pod on every node (including new ones) and automatically restarts terminated Pods",
+        "A CronJob that runs every minute to re-establish access, creating short-lived Pods on arbitrary nodes",
+        "A Deployment with replicas equal to the node count and pod anti-affinity to spread across nodes",
+        "A static Pod definition copied to one node's /etc/kubernetes/manifests directory"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. DaemonSets are a well-known persistence mechanism in Kubernetes threat models. They run a Pod on every node (including nodes added later), automatically restart terminated Pods, and blend in with legitimate system workloads in the kube-system namespace. This provides the widest and most resilient cluster coverage for an attacker.",
+        "Incorrect. CronJobs create short-lived Pods on arbitrary nodes but do not guarantee coverage of all nodes. They also leave gaps between executions and are more visible in audit logs due to frequent Pod creation/deletion events.",
+        "Incorrect. A Deployment requires manual adjustment when nodes are added and does not guarantee one Pod per node. Pod anti-affinity is best-effort and can fail if the scheduler cannot satisfy the constraint. This approach is less reliable than a DaemonSet.",
+        "Incorrect. A static Pod runs only on the single node where the manifest is placed. It does not spread to other nodes or new nodes, providing no cluster-wide coverage. The attacker would need separate access to each node's filesystem."
+      ],
+      "overall_explanation": "DaemonSets are a well-known persistence mechanism in Kubernetes threat models. Once an attacker has sufficient permissions (create daemonsets in kube-system), they can deploy a DaemonSet that: (1) runs on every node in the cluster, (2) automatically deploys to new nodes, (3) restarts if individual Pods are deleted, and (4) blends in with legitimate system workloads in the kube-system namespace. Other persistence techniques include CronJobs, mutating admission webhooks, and static Pods, but DaemonSets provide the widest coverage. This is why monitoring and restricting resource creation in the kube-system namespace is critical.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/",
+        "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/"
+      ],
+      "misconceptionTargeted": "Persistence attack vectors in Kubernetes"
+    },
+    {
+      "id": "KCSA-009",
+      "domain": "Platform Security",
+      "subtopic": "Supply chain security",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 4,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Downgraded difficulty from 'advanced' to 'intermediate'. The correct answer is essentially the textbook definition with no edge cases. Strengthened option D for better plausibility."
+      },
+      "question": "Which combination correctly describes the purpose of image signing and an SBOM (Software Bill of Materials) in a Kubernetes supply chain security strategy?",
+      "options": [
+        "Image signing verifies the image contents have not been tampered with; an SBOM lists the runtime dependencies loaded by the container at startup",
+        "Image signing ensures the image was built by a trusted entity and has not been altered; an SBOM provides a complete inventory of software components and their versions included in the image",
+        "Image signing encrypts the container image layers for confidentiality; an SBOM is a vulnerability scan report showing CVE findings",
+        "Image signing ensures the image was pulled from a verified registry; an SBOM maps container images to their base OS for automated patching"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While image signing does verify integrity, the definition of SBOM is wrong. An SBOM lists all software components packaged in the image (libraries, dependencies, OS packages) with versions — not just runtime dependencies loaded at startup.",
+        "Correct. Image signing (e.g., using Sigstore/cosign) cryptographically attests that an image was produced by a trusted build pipeline and has not been modified since signing. An SBOM (e.g., in SPDX or CycloneDX format) provides a comprehensive inventory of all software components, licenses, and versions in the image, enabling vulnerability tracking and compliance auditing.",
+        "Incorrect. Image signing provides integrity and provenance verification, not encryption. Container images are not encrypted by signing. An SBOM is not a vulnerability scan report — it is an inventory of components that can be used as input to vulnerability scanning tools.",
+        "Incorrect. Image signing verifies provenance and integrity (who built it, was it tampered with), not which registry it was pulled from. An SBOM is a component inventory, not a patching automation tool — it lists what software is present but does not map images to base OS patches."
+      ],
+      "overall_explanation": "Supply chain security in Kubernetes involves verifying that deployed images are trustworthy and their contents are known. Image signing provides provenance and integrity guarantees, while SBOMs provide transparency into what software is actually running. Together they enable: (1) verifying images came from trusted CI/CD pipelines (signing), (2) tracking which vulnerabilities affect deployed workloads (SBOM + scanner), (3) enforcing policies at admission time (e.g., reject unsigned images).",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/supply-chain-security/",
+        "https://www.sigstore.dev/"
+      ],
+      "misconceptionTargeted": "Confusion between signing, encryption, and SBOM purpose"
+    },
+    {
+      "id": "KCSA-010",
+      "domain": "Platform Security",
+      "subtopic": "Admission control",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 4,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Changed style from 'yaml_config_style' to 'terminology_reversal_style' since the question contains no YAML. Narrowed acceptable answers to the webhook type name only."
+      },
+      "question": "To enforce that only container images from the registry 'registry.example.com' are allowed to run in a Kubernetes cluster, you would configure a _____ admission webhook that inspects Pod specs and rejects any Pod referencing an image from an untrusted registry.",
+      "answer": "validating",
+      "acceptableAnswers": ["validating", "Validating"],
+      "explanation": "Kubernetes supports two types of dynamic admission webhooks: mutating and validating. A validating admission webhook inspects incoming requests and can accept or reject them but cannot modify the request. A mutating admission webhook can modify (mutate) the request before it is persisted. For enforcing image registry restrictions, a validating webhook is the correct choice because the goal is to reject non-compliant Pods (not modify them). Mutating webhooks run before validating webhooks in the admission pipeline. In practice, policy engines like OPA/Gatekeeper, Kyverno, or Kubewarden implement this pattern as validating admission webhooks.",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"
+      ],
+      "misconceptionTargeted": "Mutating vs validating admission webhook purpose"
+    },
+    {
+      "id": "KCSA-011",
+      "domain": "Overview of Cloud Native Security",
+      "subtopic": "4Cs of Cloud Native Security",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": 4,
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "comments": "Clean scenario-based question testing the 4Cs model. The scenario clearly establishes that Container and Cluster layers are addressed, and Cloud is neglected. Each distractor maps to a different layer with a plausible-sounding but incorrect justification. Distractor A (Code) and D (Container) are good because they test whether the student reads the scenario carefully. Distractor C is slightly weaker since the question states 'cluster configuration' is already hardened. The explanation correctly identifies Cloud as the outermost/foundation layer. Reference to the Kubernetes security overview page is appropriate."
+      },
+      "question": "The 4Cs of Cloud Native Security model describes defense-in-depth as layered security. A team has hardened their container images and Kubernetes cluster configuration but has not addressed the underlying cloud provider security settings. According to the 4Cs model, which layer have they neglected, and why does it matter?",
+      "options": [
+        "The Code layer — because application vulnerabilities can bypass container and cluster security controls",
+        "The Cloud layer — because if the underlying infrastructure (IAM, network, storage) is misconfigured, higher layers cannot compensate for it",
+        "The Cluster layer — because Kubernetes RBAC must be configured before container security is effective",
+        "The Container layer — because container runtime security must be the outermost defense layer"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. While Code security is important, the question states the team has not addressed cloud provider security settings. Code is the innermost layer, not the one described in the scenario.",
+        "Correct. The 4Cs are Cloud → Cluster → Container → Code (outermost to innermost). The Cloud layer is the foundation — it includes IAM policies, network ACLs, encryption at rest, and physical security. If the Cloud layer is insecure (e.g., overly permissive IAM roles, public S3 buckets, open security groups), attacks can bypass all higher-layer controls.",
+        "Incorrect. The team has already hardened their cluster configuration. The neglected layer is Cloud (infrastructure), not Cluster (Kubernetes).",
+        "Incorrect. The team has already addressed container images. Also, the Container layer is not the outermost defense layer — the Cloud layer is the outermost."
+      ],
+      "overall_explanation": "The 4Cs model (Cloud, Cluster, Container, Code) emphasizes that security must be applied at every layer. Each outer layer protects the inner layers — if an outer layer is compromised, inner layers face significantly increased risk. The Cloud layer is the foundation: it includes infrastructure security (IAM, network, encryption), and no amount of container or cluster hardening can compensate for a misconfigured cloud environment.",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/overview/"
+      ],
+      "misconceptionTargeted": "Neglecting outer layers in defense-in-depth"
+    },
+    {
+      "id": "KCSA-012",
+      "domain": "Compliance and Security Frameworks",
+      "subtopic": "Industry frameworks (CIS, NIST)",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "technicalAccuracy": 5,
+        "distractorPlausibility": "N/A (fill_blank)",
+        "styleConformance": 5,
+        "difficulty": 5,
+        "ambiguity": 5,
+        "verdict": "PASS",
+        "revisionNote": "REVISED: Changed style from 'yaml_config_style' to 'terminology_reversal_style'. Downgraded difficulty from 'advanced' to 'foundational'. Removed PSP reference from explanation (removed in K8s 1.25)."
+      },
+      "question": "The _____ Benchmark for Kubernetes provides a comprehensive set of security recommendations covering control plane configuration, worker node settings, policies, and managed services, and is commonly used with tools like kube-bench for automated compliance checking.",
+      "answer": "CIS",
+      "acceptableAnswers": ["CIS", "cis", "CIS (Center for Internet Security)", "Center for Internet Security"],
+      "explanation": "The CIS (Center for Internet Security) Kubernetes Benchmark is the industry-standard security hardening guide for Kubernetes clusters. It provides specific, actionable recommendations organized into sections: control plane components (API server, etcd, controller manager, scheduler), worker nodes (kubelet, kube-proxy), policies (RBAC, PSA, network policies, secrets management), and managed services. Tools like kube-bench (by Aqua Security) automate CIS Benchmark checks against running clusters. NIST provides broader cybersecurity frameworks (e.g., NIST SP 800-190 for container security) but is not Kubernetes-specific. Understanding which framework applies where is key for compliance-focused exam questions.",
+      "references": [
+        "https://www.cisecurity.org/benchmark/kubernetes",
+        "https://kubernetes.io/docs/concepts/security/"
+      ],
+      "misconceptionTargeted": "Confusing CIS Kubernetes Benchmark with NIST frameworks"
+    }
+  ]
+}

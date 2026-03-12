@@ -1,0 +1,298 @@
+{
+  "exam": "CNPA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "CNPA-001",
+      "domain": "Platform Engineering Core Fundamentals",
+      "subtopic": "Platform Engineering Goals, Objectives, and Approaches",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Technically accurate distinction between PE and DevOps. Correct answer precisely identifies IDP construction as PE's focus and cultural practices as DevOps. Distractor A targets the common 'new ops team' misconception. Distractor C is a clean terminology reversal. Distractor D targets the 'rebranding' myth. Missing mention of Team Topologies (platform team as an enabling team) and 'thinnest viable platform' concept would strengthen, but not required at foundational level.",
+      "question": "Which statement best describes how Platform Engineering differs from traditional DevOps?",
+      "options": [
+        "Platform Engineering replaces DevOps by centralizing all infrastructure management under a dedicated ops team",
+        "Platform Engineering builds Internal Developer Platforms (IDPs) that provide self-service capabilities, while DevOps focuses on cultural practices and shared ownership of delivery",
+        "DevOps builds Internal Developer Platforms; Platform Engineering focuses on cultural transformation",
+        "Platform Engineering and DevOps are interchangeable terms describing the same set of practices"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Platform Engineering does not centralize all infrastructure management under an ops team. It provides self-service interfaces so that application teams can provision and manage resources independently, reducing bottlenecks rather than creating new ones.",
+        "Correct. Platform Engineering focuses on building and maintaining Internal Developer Platforms (IDPs) that abstract infrastructure complexity and offer self-service workflows. DevOps is a broader cultural and organizational movement emphasizing collaboration, shared responsibility, and continuous delivery. PE is a concrete implementation approach that supports DevOps goals.",
+        "Incorrect. This reverses the roles. DevOps is a cultural and process framework, not a platform-building discipline. Platform Engineering is the discipline that builds IDPs.",
+        "Incorrect. While related, they are distinct concepts. DevOps is a set of cultural practices and principles; Platform Engineering is a specific engineering discipline that often implements DevOps principles through tooling and self-service platforms."
+      ],
+      "overall_explanation": "A common misconception is that Platform Engineering is simply DevOps rebranded. In reality, PE is an engineering discipline focused on building Internal Developer Platforms (IDPs) — curated, self-service interfaces that abstract infrastructure complexity. DevOps remains the broader cultural framework. PE can be seen as a concrete implementation strategy that advances DevOps goals by reducing cognitive load on development teams.",
+      "references": [],
+      "misconceptionTargeted": "Platform Engineering = DevOps"
+    },
+    {
+      "id": "CNPA-002",
+      "domain": "Platform Engineering Core Fundamentals",
+      "subtopic": "Declarative Resource Management",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Solid 2x2 matrix design combining declarative/imperative with automated/manual reconciliation. All four quadrants are represented, making elimination logical. Option C is a subtle trap (correct first half, wrong second half) which tests careful reading. Technically precise: continuous reconciliation is the key differentiator of the declarative model in K8s/GitOps contexts.",
+      "question": "Which combination correctly describes the declarative approach to resource management in a platform context?",
+      "options": [
+        "Define desired state in configuration files; the system continuously reconciles actual state to match",
+        "Execute step-by-step commands to create resources; the system records each command for audit",
+        "Define desired state in configuration files; an operator manually applies changes when drift is detected",
+        "Execute step-by-step commands to create resources; the system continuously reconciles actual state"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. The declarative approach means you define the desired end state (what), and the system's reconciliation loop continuously ensures actual state matches that declaration. This is the foundation of Kubernetes resource management and GitOps workflows.",
+        "Incorrect. Step-by-step commands describe an imperative approach (how), not declarative. Recording commands for audit does not make an approach declarative.",
+        "Incorrect. While the first part is correct (define desired state), requiring manual intervention for drift correction contradicts the declarative model's automated reconciliation principle.",
+        "Incorrect. This mixes imperative actions (step-by-step commands) with declarative behavior (continuous reconciliation). In a truly declarative system, you declare the end state rather than specifying procedural steps."
+      ],
+      "overall_explanation": "Declarative vs imperative is a fundamental distinction in platform engineering. Declarative management means specifying WHAT the desired state should be, and the platform's control loop (such as the Kubernetes reconciliation loop) automatically determines HOW to achieve and maintain it. This enables GitOps workflows where Git repositories serve as the source of truth for desired state.",
+      "references": [],
+      "misconceptionTargeted": "Declarative vs imperative confusion"
+    },
+    {
+      "id": "CNPA-003",
+      "domain": "Platform Engineering Core Fundamentals",
+      "subtopic": "Continuous Delivery and GitOps",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "REVISED: Downgraded difficulty from 'intermediate' to 'foundational'. The answer 'Git' is trivially derivable from the term 'GitOps' in the question stem.",
+      "question": "In a GitOps workflow, the single source of truth for the desired state of infrastructure and applications is stored in a _____ repository, and a reconciliation agent continuously ensures the live environment matches this declared state.",
+      "answer": "Git",
+      "acceptableAnswers": ["Git", "git", "Git (version control)", "git repository"],
+      "explanation": "GitOps uses a Git repository as the single source of truth for declarative infrastructure and application definitions. A reconciliation agent (such as Argo CD or Flux) continuously monitors the Git repository and the live environment, automatically correcting any drift between them. This model provides auditability (Git history), rollback capability (git revert), and collaboration (pull requests for changes).",
+      "references": [],
+      "misconceptionTargeted": "GitOps/CI-CD boundary blur"
+    },
+    {
+      "id": "CNPA-004",
+      "domain": "Platform Engineering Core Fundamentals",
+      "subtopic": "Continuous Integration Fundamentals",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": "Excellent scenario-based question with a realistic workplace framing (junior engineer asking 'why'). Tests architectural reasoning, not just factual recall. Correct answer precisely identifies CI/CD boundary, auditability, and drift correction. Distractors are well-calibrated: A (network limitation) and C (technical inability) are plausible-sounding but wrong for the right reasons; D ('equally valid') is a nuanced trap that tests whether the candidate understands GitOps advantages are not merely compliance-driven. Pull-based security model is correctly emphasized.",
+      "question": "A platform team is designing their CI/CD pipeline architecture. Developers push code to a Git repository, which triggers automated builds, tests, and image publishing. A separate GitOps agent then deploys the new image to staging. A junior engineer asks why the CI pipeline does not directly deploy to the cluster. What is the most accurate explanation?",
+      "options": [
+        "CI pipelines lack the network access required to connect to Kubernetes clusters securely",
+        "Separating CI (build/test/publish) from CD (deploy via GitOps agent) enforces a clear boundary: CI produces artifacts, and the GitOps agent reconciles desired state, providing auditability and drift correction",
+        "CI tools cannot interpret Kubernetes manifests, so a GitOps agent is required as a translator",
+        "Direct deployment from CI is equally valid; using a GitOps agent is only for compliance-heavy environments"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. CI pipelines can be configured with cluster access credentials. The reason for separation is not technical network limitation but architectural best practice.",
+        "Correct. The CI/CD boundary in a GitOps model is intentional: CI handles building, testing, and publishing artifacts. CD is handled by a GitOps agent that pulls desired state from Git and reconciles the live environment. This separation provides clear audit trails (Git commits), automated drift correction, and a pull-based security model where cluster credentials do not need to be shared with CI systems.",
+        "Incorrect. CI tools can apply Kubernetes manifests via kubectl or Helm. The separation is about architectural principle, not technical capability.",
+        "Incorrect. While CI can deploy directly (push-based CD), the GitOps approach offers significant advantages: pull-based security (no cluster credentials in CI), continuous reconciliation, and Git as the single audit log. It is not limited to compliance-heavy environments."
+      ],
+      "overall_explanation": "Understanding the boundary between CI and CD is critical for the CNPA exam. In a GitOps model, CI and CD are distinct concerns: CI produces verified artifacts (container images, Helm charts), and a GitOps agent handles deployment by continuously reconciling declared state in Git with live state in the cluster. This pull-based model improves security (cluster credentials stay in-cluster) and reliability (drift is auto-corrected).",
+      "references": [],
+      "misconceptionTargeted": "GitOps/CI-CD boundary blur"
+    },
+    {
+      "id": "CNPA-005",
+      "domain": "Platform Observability, Security, and Conformance",
+      "subtopic": "Observability Fundamentals: Traces, Metrics, Logs, and Events",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "Clean terminology distinction between monitoring (known-unknowns) and observability (unknown-unknowns). The 'three pillars' framing in the correct answer is standard and exam-appropriate. Distractor A is a good reversal. Distractor C targets commercial-tool bias. Distractor D tests the 'same thing' misconception. Aligns with domain-hints misconception 'observability = monitoring'. Minor: the question stem uses 'cloud native platform context' which appropriately anchors this to CNPA scope.",
+      "question": "What distinguishes observability from traditional monitoring in a cloud native platform context?",
+      "options": [
+        "Observability collects only metrics; monitoring collects metrics, logs, and traces",
+        "Monitoring answers predefined known questions about system health, while observability allows exploring unknown-unknowns by correlating traces, metrics, and logs",
+        "Observability requires commercial tools; monitoring can be done with open-source tools",
+        "Monitoring and observability are identical concepts with different marketing labels"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This reverses the scope. Observability encompasses all three pillars — traces, metrics, and logs — to provide a comprehensive view of system behavior. Monitoring typically focuses on predefined dashboards and alerts.",
+        "Correct. Monitoring is about tracking known indicators (CPU usage, error rates) with predefined alerts. Observability goes further — it enables you to ask arbitrary questions about system behavior by correlating traces, metrics, and logs. This ability to investigate unknown-unknowns (issues you did not anticipate) is the key differentiator.",
+        "Incorrect. Both observability and monitoring can be achieved with open-source tools (Prometheus, Grafana, Jaeger, OpenTelemetry). The distinction is about capability and approach, not tooling cost.",
+        "Incorrect. While related, they describe different levels of system insight. Monitoring is a subset of observability — you can monitor without being observable, but true observability subsumes monitoring."
+      ],
+      "overall_explanation": "The misconception that observability equals monitoring is directly tested in the CNPA exam. Monitoring answers known questions: 'Is CPU above 80%?' Observability answers unknown questions: 'Why did this specific user request fail despite all metrics looking normal?' This requires correlated telemetry data — traces showing request flow, metrics showing resource state, and logs providing event detail.",
+      "references": [],
+      "misconceptionTargeted": "Observability = monitoring"
+    },
+    {
+      "id": "CNPA-006",
+      "domain": "Platform Observability, Security, and Conformance",
+      "subtopic": "Policy Engines for Platform Governance",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "REVISED: Converted from leading fill_blank to MCQ testing understanding of policy engine capabilities (validate/mutate/generate) vs other Kubernetes mechanisms.",
+      "question": "A platform team needs to enforce governance rules: requiring resource limits on all containers, restricting allowed image registries, and mandating specific labels. Which approach provides declarative, auditable enforcement without custom application code?",
+      "options": [
+        "Deploy a policy engine (e.g., OPA/Gatekeeper, Kyverno) that acts as an admission controller, defining governance rules as Kubernetes-native CRDs that can validate, mutate, or generate resources.",
+        "Write a custom Kubernetes controller that watches all resource creation events and deletes non-compliant resources after they are created.",
+        "Use Kubernetes ResourceQuota and LimitRange objects, which can enforce all governance rules including image registry restrictions and label requirements.",
+        "Add pre-deploy validation scripts to each team's CI pipeline to check manifests before they are applied to the cluster."
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. Policy engines like OPA/Gatekeeper and Kyverno register as admission controllers (validating and mutating webhooks) and define rules as Kubernetes CRDs. They can validate (reject non-compliant resources), mutate (add defaults), and generate (create companion resources). Policies are declarative, version-controlled, and auditable without custom code.",
+        "Incorrect. Deleting resources after creation is reactive, not preventive. Non-compliant resources temporarily exist in the cluster, creating a window of risk. Admission-time enforcement (blocking before creation) is the correct approach.",
+        "Incorrect. ResourceQuota and LimitRange handle resource consumption limits (CPU, memory quotas) but cannot enforce image registry restrictions or label requirements. They cover a narrow subset of governance needs.",
+        "Incorrect. CI pipeline validation only catches issues at deploy time and only for resources that go through the pipeline. It does not prevent manual kubectl applies, Helm installs, or operator-created resources from violating governance rules. Admission-time enforcement in the cluster is more comprehensive."
+      ],
+      "overall_explanation": "Policy engines are the Kubernetes-native solution for declarative governance enforcement. They operate at the admission control layer, intercepting all resource creation/modification requests regardless of the source (CI pipeline, kubectl, operators). This provides comprehensive, auditable enforcement that CI-only validation and post-creation controllers cannot match.",
+      "references": [],
+      "misconceptionTargeted": "Policy engine = security tool only"
+    },
+    {
+      "id": "CNPA-007",
+      "domain": "Platform Observability, Security, and Conformance",
+      "subtopic": "Security in CI/CD Pipelines",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": "REVISED: Changed style from 'yaml_config_style' to 'scenario_based_style' since the question contains no YAML or config snippets. Content unchanged — technically strong question.",
+      "question": "A platform team wants to ensure that only signed and verified container images are deployed to their clusters. Which approach best implements image verification as part of their CI/CD security strategy?",
+      "options": [
+        "Add a manual approval gate in the CI pipeline where a team lead visually inspects each image before deployment",
+        "Configure a policy engine admission controller to verify image signatures at deployment time, combined with image signing in the CI pipeline using tools like cosign",
+        "Restrict cluster network egress to only allow pulling from a private registry, assuming all images there are safe",
+        "Implement a nightly batch job that scans running containers and terminates any with unsigned images"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Manual approval does not scale and does not actually verify cryptographic image signatures. It introduces a bottleneck without providing cryptographic assurance.",
+        "Correct. This approach covers both sides: the CI pipeline signs images using tools like cosign (Sigstore), and a policy engine (e.g., Kyverno with image verification or OPA) enforces that only images with valid signatures are admitted to the cluster. This is a supply chain security best practice that provides cryptographic verification at admission time.",
+        "Incorrect. Restricting registry access is a defense-in-depth measure, but it does not verify image integrity or signatures. A compromised image could still be pushed to the private registry.",
+        "Incorrect. Reactive scanning after deployment leaves a window where unsigned or compromised images run in production. Prevention at admission time (shift-left) is the correct approach."
+      ],
+      "overall_explanation": "CI/CD pipeline security increasingly requires supply chain integrity. Image signing (using tools like cosign from the Sigstore project) combined with admission-time verification (via policy engines) ensures that only trusted, verified artifacts reach production. This shift-left approach prevents compromised images from ever running, rather than detecting them after the fact.",
+      "references": [],
+      "misconceptionTargeted": "Registry restriction = image security"
+    },
+    {
+      "id": "CNPA-008",
+      "domain": "Continuous Delivery & Platform Engineering",
+      "subtopic": "GitOps Basics and Workflows",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "The pull-based model is a core GitOps concept and appropriately tested at foundational level. The question stem provides sufficient context (contrasting with CI push) without giving away the answer. Acceptable answers cover reasonable variations. The explanation correctly identifies security benefits (credentials stay in-cluster) and continuous drift detection as key advantages of the pull model. Difficulty 'foundational' is appropriate since this is definitional GitOps knowledge.",
+      "question": "In a GitOps deployment model, the reconciliation agent uses a _____ approach where it continuously fetches the desired state from the Git repository, rather than having the CI system push changes to the cluster.",
+      "answer": "pull",
+      "acceptableAnswers": ["pull", "pull-based", "Pull", "Pull-based"],
+      "explanation": "The pull-based model is a defining characteristic of GitOps. Instead of CI pipelines pushing deployments to clusters (which requires sharing cluster credentials with external systems), a reconciliation agent running inside the cluster pulls the desired state from a Git repository. This improves security (credentials stay in-cluster), enables continuous drift detection, and ensures the cluster converges toward the declared state even if changes are made outside the pipeline.",
+      "references": [],
+      "misconceptionTargeted": "Push vs pull deployment model confusion"
+    },
+    {
+      "id": "CNPA-009",
+      "domain": "Continuous Delivery & Platform Engineering",
+      "subtopic": "Incident Response in Platform Engineering",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "Strong scenario question testing practical GitOps incident response. The key insight — that manual kubectl changes will be overwritten by the GitOps agent — is precisely what separates GitOps-aware engineers from those who reflexively reach for kubectl. Distractor A is the most common real-world anti-pattern. Distractor C (disable the agent) is a plausible panic reaction. Distractor D is overly destructive but might tempt someone unfamiliar with git revert. All distractors target realistic mistake patterns. The Argo CD mention adds specificity without narrowing the conceptual question.",
+      "question": "During an incident, a platform engineer discovers that a recent deployment caused a production outage. The team uses a GitOps workflow with Argo CD. What is the recommended approach to remediate the issue quickly while maintaining GitOps principles?",
+      "options": [
+        "SSH into the production cluster and manually rollback the Deployment using kubectl rollout undo",
+        "Revert the offending commit in Git and let the GitOps agent reconcile the previous known-good state to the cluster",
+        "Disable the GitOps agent to prevent further changes, then manually fix the cluster state",
+        "Delete the application resource in Argo CD and recreate it pointing to the previous commit"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Manual kubectl rollback bypasses GitOps principles. The cluster state would diverge from Git, and the GitOps agent would eventually reconcile back to the broken state defined in Git.",
+        "Correct. In a GitOps workflow, the correct remediation is to revert the change in Git (git revert). The GitOps agent detects the updated desired state and automatically reconciles the cluster back to the known-good configuration. This maintains the audit trail, keeps Git as the source of truth, and avoids state drift.",
+        "Incorrect. Disabling the GitOps agent removes the automated reconciliation safety net and introduces manual state management, which contradicts GitOps principles and increases the risk of further drift.",
+        "Incorrect. Deleting and recreating the Argo CD application is unnecessarily destructive. It loses application history, sync status, and health information. A simple git revert is cleaner and faster."
+      ],
+      "overall_explanation": "GitOps provides a natural incident response pattern: since Git is the source of truth, reverting a bad change in Git immediately triggers reconciliation to the last known-good state. This approach preserves the audit trail (the revert commit documents the rollback), maintains the GitOps invariant (Git = cluster state), and avoids the common anti-pattern of manual cluster edits that cause state drift.",
+      "references": [],
+      "misconceptionTargeted": "Manual rollback during GitOps incidents"
+    },
+    {
+      "id": "CNPA-010",
+      "domain": "Platform APIs and Provisioning Infrastructure",
+      "subtopic": "APIs for Self-Service Platforms (CRDs)",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": "Excellent multi-requirement scenario question. The question explicitly lists three constraints (K8s-native, RBAC integration, declarative management) that systematically eliminate incorrect options. Option A (Helm charts) is a strong distractor because Helm is Kubernetes-native, but it fails the abstraction and reconciliation requirements. Option C (external REST API) is plausible for engineers from non-K8s backgrounds. Option D is a clear anti-pattern. The CRD+operator pattern is correctly identified as the canonical platform API approach. Could additionally mention Crossplane as a concrete example alongside generic operators, but not required.",
+      "question": "A platform team wants to allow development teams to provision databases through a self-service API without requiring them to understand the underlying cloud provider details. The solution must use Kubernetes-native tooling, integrate with existing RBAC, and support declarative resource management. Which approach best satisfies these requirements?",
+      "options": [
+        "Create a shared Helm chart for each database type and instruct teams to customize values.yaml with provider-specific parameters",
+        "Define Custom Resource Definitions (CRDs) representing database instances and build a Kubernetes operator that reconciles these custom resources into the actual cloud provider database provisioning",
+        "Provide a REST API microservice outside of Kubernetes that wraps cloud provider SDKs and exposes database provisioning endpoints",
+        "Grant development teams direct access to the cloud provider console with scoped IAM policies for database creation"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Helm charts require teams to understand provider-specific parameters (the opposite of abstraction). Helm also does not provide continuous reconciliation — once installed, drift is not automatically corrected.",
+        "Correct. CRDs extend the Kubernetes API with domain-specific resources (e.g., kind: Database). An operator watches these custom resources and handles the cloud provider provisioning. This approach provides self-service (teams create Database CRs), integrates with existing Kubernetes RBAC (namespace-scoped permissions), supports declarative management (desired state in YAML), and ensures continuous reconciliation (operator corrects drift).",
+        "Incorrect. An external REST API does not integrate with Kubernetes RBAC, does not support declarative resource management via kubectl/GitOps, and introduces a separate system to maintain outside the Kubernetes ecosystem.",
+        "Incorrect. Direct cloud console access exposes provider complexity to developers (violating the abstraction goal), does not integrate with Kubernetes RBAC, and provides no declarative management or reconciliation."
+      ],
+      "overall_explanation": "CRDs and operators are the Kubernetes-native pattern for building self-service platform APIs. By defining custom resources (e.g., kind: Database), platform teams create intuitive abstractions that hide infrastructure complexity. The operator pattern handles the lifecycle: provisioning, updating, and decommissioning the actual resources. This approach inherits all Kubernetes benefits — RBAC, declarative YAML, GitOps compatibility, namespace isolation, and continuous reconciliation.",
+      "references": [],
+      "misconceptionTargeted": "Platform team manages all infra directly"
+    },
+    {
+      "id": "CNPA-011",
+      "domain": "IDPs and Developer Experience",
+      "subtopic": "Developer Portals for Platform Adoption",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": "REVISED: Converted from leading fill_blank to MCQ distinguishing IDP components with distinct roles: developer portal, service catalog, golden path template, and API gateway.",
+      "question": "An Internal Developer Platform (IDP) has several distinct components. Which component serves as the centralized interface where developers can discover available services, provision resources from templates, view aggregated documentation, and track ownership?",
+      "options": [
+        "A developer portal (e.g., Backstage) — a unified web interface that aggregates service discovery, resource provisioning, documentation, and ownership tracking into a single pane of glass",
+        "A service catalog — a database of registered services and their metadata, accessible only via CLI or API",
+        "A golden path template — a pre-configured project scaffold that enforces organizational standards for new services",
+        "An API gateway — a traffic management layer that routes developer requests to the appropriate backend services"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. A developer portal (such as Backstage) is the user-facing layer of an IDP. It provides a unified web interface combining service discovery, resource provisioning via templates, documentation aggregation, and ownership tracking. By centralizing these capabilities, developer portals reduce cognitive load and accelerate onboarding.",
+        "Incorrect. A service catalog is one component within a developer portal, not the portal itself. It stores service metadata and relationships but does not provide resource provisioning, documentation aggregation, or a unified web interface.",
+        "Incorrect. Golden path templates are reusable scaffolds for creating new services that follow organizational standards (e.g., Backstage Software Templates). They are a feature offered through the developer portal, not the portal itself.",
+        "Incorrect. An API gateway handles traffic routing, rate limiting, and authentication for production API traffic. It is an infrastructure component, not a developer experience tool for service discovery or documentation."
+      ],
+      "overall_explanation": "Understanding the distinct roles of IDP components is key for CNPA. A developer portal is the unified interface layer; a service catalog is the data model; golden path templates are the scaffolding mechanism; and API gateways are infrastructure components. The developer portal ties these together into a coherent developer experience.",
+      "references": [],
+      "misconceptionTargeted": "IDP = just infrastructure automation"
+    },
+    {
+      "id": "CNPA-012",
+      "domain": "Measuring your Platform",
+      "subtopic": "DORA Metrics for Platform Initiatives",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": "REVISED: Downgraded difficulty from 'advanced' to 'foundational'. Removed fabricated 'Failed Deployment Recovery Time' from acceptable answers. This is factual recall of the 4th DORA metric name.",
+      "question": "The four key DORA metrics used to measure software delivery performance are: Deployment Frequency, Lead Time for Changes, Change Failure Rate, and _____.",
+      "answer": "Mean Time to Recovery",
+      "acceptableAnswers": ["Mean Time to Recovery", "MTTR", "Mean Time to Restore", "Time to Restore Service", "mean time to recovery"],
+      "explanation": "The four DORA (DevOps Research and Assessment) metrics are: (1) Deployment Frequency — how often code is deployed to production, (2) Lead Time for Changes — time from code commit to production deployment, (3) Change Failure Rate — percentage of deployments causing failures, and (4) Mean Time to Recovery (MTTR) — how quickly a team can recover from a failure. These metrics are critical for measuring platform effectiveness because a well-built platform should improve all four: enabling more frequent deployments, shorter lead times, fewer failures through guardrails, and faster recovery through automated rollbacks and observability.",
+      "references": [],
+      "misconceptionTargeted": "DORA metrics = just deployment speed"
+    }
+  ]
+}

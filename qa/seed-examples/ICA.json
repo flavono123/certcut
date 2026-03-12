@@ -1,0 +1,476 @@
+{
+  "exam": "ICA",
+  "version": "1.0.0",
+  "generatedAt": "2026-03-12",
+  "reviewedAt": "2026-03-12",
+  "questions": [
+    {
+      "id": "ICA-001",
+      "domain": "Traffic Management",
+      "subtopic": "Traffic routing and splitting",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "You are implementing a canary deployment for the 'reviews' service. Version v2 should receive 20% of traffic while v1 continues to serve 80%. Which VirtualService configuration correctly implements this routing?",
+      "options": [
+        "apiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: reviews\nspec:\n  hosts:\n  - reviews\n  http:\n  - route:\n    - destination:\n        host: reviews\n        subset: v1\n      weight: 80\n    - destination:\n        host: reviews\n        subset: v2\n      weight: 20",
+        "apiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: reviews\nspec:\n  host: reviews\n  trafficPolicy:\n    weightedRouting:\n      v1: 80\n      v2: 20",
+        "apiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: reviews\nspec:\n  hosts:\n  - reviews\n  http:\n  - route:\n    - destination:\n        host: reviews\n        subset: v1\n      weight: 80\n    - destination:\n        host: reviews\n        subset: v2\n      weight: 30",
+        "apiVersion: networking.istio.io/v1alpha3\nkind: VirtualService\nmetadata:\n  name: reviews\nspec:\n  hosts:\n  - reviews\n  http:\n  - route:\n    - destination:\n        host: reviews\n      weight: 80\n    - destination:\n        host: reviews-v2\n      weight: 20"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This VirtualService uses route weights with proper subsets (v1 at 80%, v2 at 20%) summing to 100. Subsets are defined by a corresponding DestinationRule.",
+        "Incorrect. DestinationRule defines traffic policies (connection pools, load balancing, subsets) but does NOT perform traffic splitting. Traffic splitting with weights is a VirtualService responsibility. The field 'weightedRouting' does not exist in the DestinationRule spec.",
+        "Incorrect. While the structure is valid VirtualService syntax, the weights sum to 110 (80 + 30), not 100. Istio requires route weights to sum to 100 for deterministic traffic splitting.",
+        "Incorrect. This uses the legacy v1alpha3 API version (v1 is now recommended), and references a separate host 'reviews-v2' instead of using subsets. In Istio, canary routing should use subsets within the same host, not separate service names."
+      ],
+      "overall_explanation": "Canary deployments in Istio use VirtualService route weights to split traffic between subsets defined in a DestinationRule. Key points: (1) traffic splitting is always in VirtualService, not DestinationRule, (2) weights must sum to 100, (3) use subsets to distinguish versions within the same host, (4) prefer v1 API version (networking.istio.io/v1).",
+      "references": [],
+      "misconceptionTargeted": "DestinationRule로 트래픽 분할"
+    },
+    {
+      "id": "ICA-002",
+      "domain": "Traffic Management",
+      "subtopic": "Gateway for ingress/egress",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "Which statement correctly describes the relationship between Gateway and VirtualService in Istio's traffic management model?",
+      "options": [
+        "Gateway defines L7 routing rules (path, header matching) while VirtualService configures L4-L6 ingress points (ports, protocols, TLS).",
+        "Gateway configures L4-L6 ingress points (ports, protocols, TLS) while VirtualService defines L7 routing rules (path, header matching, traffic splitting).",
+        "Gateway and VirtualService are interchangeable resources that both handle ingress traffic configuration at all layers.",
+        "Gateway handles all routing decisions autonomously; VirtualService is only needed for egress traffic to external services."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. This reverses the responsibilities. Gateway operates at L4-L6 (ports, protocols, TLS termination), not L7. VirtualService handles L7 routing (paths, headers), not L4-L6 configuration.",
+        "Correct. Gateway is the entry point that configures which ports, protocols, and TLS settings to expose. VirtualService then binds to a Gateway and defines the L7 routing logic: which paths go where, header-based matching, traffic splitting with weights, etc.",
+        "Incorrect. They are not interchangeable. Gateway and VirtualService have distinct, complementary roles. A Gateway without a VirtualService has no routing rules; a VirtualService without a Gateway (for external traffic) has no ingress point.",
+        "Incorrect. Gateway alone cannot make routing decisions beyond port/protocol level. VirtualService is required for both ingress and internal mesh routing, not just egress."
+      ],
+      "overall_explanation": "Istio separates concerns: Gateway handles infrastructure-level concerns (L4-L6: which port to listen on, TLS mode, SNI) while VirtualService handles application-level routing (L7: path-based routing, header matching, traffic splitting). They work together -- a VirtualService references a Gateway via the 'gateways' field to define how traffic entering through that Gateway should be routed.",
+      "references": [
+        "https://istio.io/latest/docs/tasks/traffic-management/ingress/ingress-control/",
+        "https://istio.io/latest/docs/reference/config/networking/gateway/",
+        "https://istio.io/latest/docs/reference/config/networking/virtual-service/"
+      ],
+      "misconceptionTargeted": "Gateway와 VirtualService 혼동"
+    },
+    {
+      "id": "ICA-003",
+      "domain": "Traffic Management",
+      "subtopic": "VirtualService configuration",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": null,
+          "styleConformance": 3,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 4
+        },
+        "issues": [
+          "Style mismatch: declared style is 'scenario_based_style' but the question is a simple definitional fill-in-the-blank with no multi-sentence scenario. This is closer to 'terminology_reversal_style' in spirit.",
+          "Minor ambiguity: 'virtual service' (two words, lowercase) in acceptableAnswers is lenient but reasonable for a fill_blank format."
+        ],
+        "suggestedFix": "Change style to 'terminology_reversal_style' or rewrite as a scenario (e.g., 'A developer needs to route 30% of traffic to v2...')."
+      },
+      "question": "In Istio, _____ is the resource that defines traffic routing rules such as path-based routing, header matching, and weighted traffic splitting between service versions.",
+      "answer": "VirtualService",
+      "acceptableAnswers": ["VirtualService", "virtualservice", "virtual service"],
+      "explanation": "VirtualService is the core Istio networking resource for defining L7 traffic routing rules. It supports route matching by URI, headers, and other request properties, as well as traffic splitting via weighted destinations. DestinationRule, by contrast, defines policies applied after routing (load balancing, connection pools, subsets).",
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/virtual-service/",
+        "https://istio.io/latest/docs/concepts/traffic-management/"
+      ],
+      "misconceptionTargeted": "DestinationRule로 트래픽 분할"
+    },
+    {
+      "id": "ICA-004",
+      "domain": "Traffic Management",
+      "subtopic": "ServiceEntry and external services",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "Your Istio mesh is configured with outboundTrafficPolicy set to REGISTRY_ONLY. A microservice inside the mesh needs to call an external payment API at https://api.payment.example.com. Developers report that all requests to this API are failing with connection refused errors. Which resource must you create to allow this external communication?",
+      "options": [
+        "A DestinationRule with host 'api.payment.example.com' and a SIMPLE TLS trafficPolicy.",
+        "A VirtualService with an HTTP route matching the external host and forwarding to a cluster-local service.",
+        "A ServiceEntry with host 'api.payment.example.com', port 443, protocol HTTPS, and resolution DNS.",
+        "A Gateway with servers listening on port 443 for host 'api.payment.example.com' with TLS passthrough."
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. A DestinationRule defines traffic policies for a destination that is already known to the mesh. Without a ServiceEntry, the mesh has no knowledge of this external host, so the DestinationRule has no effect.",
+        "Incorrect. A VirtualService defines routing rules but cannot register an unknown external host into the mesh's service registry. The root problem is that the mesh does not know about the external service.",
+        "Correct. When outboundTrafficPolicy is REGISTRY_ONLY, only services in Istio's registry are reachable. ServiceEntry adds external services to the registry. With host, port 443, HTTPS protocol, and DNS resolution, the mesh can route traffic to the external payment API.",
+        "Incorrect. A Gateway is for configuring inbound traffic entry points to the mesh, not for enabling outbound access to external services."
+      ],
+      "overall_explanation": "When Istio's outbound traffic policy is set to REGISTRY_ONLY (strict mode), the sidecar proxy only allows traffic to services known to the mesh's service registry. External services must be explicitly registered using a ServiceEntry. This is a security best practice that prevents uncontrolled egress. After creating the ServiceEntry, you can optionally add a DestinationRule for TLS settings or a VirtualService for retry/timeout policies.",
+      "references": [
+        "https://istio.io/latest/docs/tasks/traffic-management/egress/egress-control/",
+        "https://istio.io/latest/docs/reference/config/networking/service-entry/"
+      ],
+      "misconceptionTargeted": "ServiceEntry 없이 외부 서비스 접근 가능"
+    },
+    {
+      "id": "ICA-005",
+      "domain": "Resilience and Fault Injection",
+      "subtopic": "Circuit breakers",
+      "style": "terminology_reversal_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": null,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 4
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "In Istio, circuit breaker settings such as outlierDetection and connectionPool limits are configured in a _____, not in a VirtualService.",
+      "answer": "DestinationRule",
+      "acceptableAnswers": ["DestinationRule", "destinationrule", "destination rule"],
+      "explanation": "Circuit breaking in Istio is a traffic policy concern, configured in DestinationRule under the trafficPolicy field. outlierDetection (ejecting unhealthy hosts) and connectionPool (limiting concurrent connections/requests) are both DestinationRule fields. VirtualService handles routing, timeouts, retries, and fault injection -- but not circuit breaking. This is a common misconception because both resources affect traffic behavior.",
+      "references": [],
+      "misconceptionTargeted": "circuit breaker가 VirtualService에 설정"
+    },
+    {
+      "id": "ICA-006",
+      "domain": "Resilience and Fault Injection",
+      "subtopic": "Fault injection for testing",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [
+          "Minor: like ICA-001, uses v1beta1 instead of the now-recommended v1. Since all options use the same apiVersion, this does not affect correctness but could be updated for currency."
+        ],
+        "suggestedFix": null
+      },
+      "question": "Your team wants to test how the 'frontend' service handles slow responses from the 'catalog' service. You need to inject a 5-second delay into 50% of requests to the catalog service without modifying any application code. Which Istio configuration achieves this?",
+      "options": [
+        "apiVersion: networking.istio.io/v1beta1\nkind: DestinationRule\nmetadata:\n  name: catalog-fault\nspec:\n  host: catalog\n  trafficPolicy:\n    faultInjection:\n      delay:\n        percentage:\n          value: 50\n        fixedDelay: 5s",
+        "apiVersion: networking.istio.io/v1beta1\nkind: VirtualService\nmetadata:\n  name: catalog-fault\nspec:\n  hosts:\n  - catalog\n  http:\n  - fault:\n      delay:\n        percentage:\n          value: 50.0\n        fixedDelay: 5s\n    route:\n    - destination:\n        host: catalog",
+        "apiVersion: networking.istio.io/v1beta1\nkind: VirtualService\nmetadata:\n  name: catalog-fault\nspec:\n  hosts:\n  - catalog\n  http:\n  - fault:\n      delay:\n        percentage:\n          value: 50.0\n        fixedDelay: 5s\n    timeout: 3s\n    route:\n    - destination:\n        host: catalog",
+        "apiVersion: networking.istio.io/v1beta1\nkind: VirtualService\nmetadata:\n  name: catalog-fault\nspec:\n  hosts:\n  - catalog\n  http:\n  - fault:\n      abort:\n        percentage:\n          value: 50.0\n        httpStatus: 503\n    route:\n    - destination:\n        host: catalog"
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Fault injection (delay and abort) is configured in VirtualService, not in DestinationRule. The field 'faultInjection' does not exist in DestinationRule's trafficPolicy spec. DestinationRule handles outlierDetection and connectionPool, not fault injection.",
+        "Correct. Fault injection is a VirtualService feature under the 'fault' field of an HTTP route. This correctly injects a 5-second fixed delay into 50% of requests to the catalog service, allowing you to test resilience without code changes.",
+        "Incorrect. While the fault injection configuration is correct, the 3-second timeout would cause the injected 5-second delay to always trigger a timeout. This would mask the delay behavior you're trying to test. The timeout would need to be greater than the injected delay.",
+        "Incorrect. This uses fault.abort (returning HTTP 503 immediately) instead of fault.delay. The requirement is to inject latency (slow responses), not errors. Abort and delay test different failure modes."
+      ],
+      "overall_explanation": "Istio fault injection is configured in VirtualService and supports two types: delay (adding latency) and abort (returning error codes). Key points: (1) fault injection is always in VirtualService, never in DestinationRule, (2) delay tests how callers handle slow dependencies, abort tests error handling, (3) be careful not to set a timeout shorter than the injected delay, as the timeout would trigger before the delay completes.",
+      "references": [
+        "https://istio.io/latest/docs/tasks/traffic-management/fault-injection/",
+        "https://istio.io/latest/docs/reference/config/networking/virtual-service/#HTTPFaultInjection"
+      ],
+      "misconceptionTargeted": "fault injection의 abort/delay를 DestinationRule에 배치"
+    },
+    {
+      "id": "ICA-007",
+      "domain": "Securing Workloads",
+      "subtopic": "Mutual TLS (mTLS) configuration",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "An operator wants to enforce strict mutual TLS for all workloads in the 'production' namespace so that any plaintext communication is rejected. Which Istio resource and configuration achieves this?",
+      "options": [
+        "An AuthorizationPolicy with action DENY for non-mTLS traffic in the production namespace.",
+        "A PeerAuthentication with mtls.mode set to STRICT in the production namespace.",
+        "A RequestAuthentication with jwtRules requiring valid mTLS certificates for all requests.",
+        "A DestinationRule with trafficPolicy.tls.mode set to ISTIO_MUTUAL applied globally."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. AuthorizationPolicy controls access based on request attributes (source principal, paths, methods) but does not configure the mTLS mode itself. You cannot set mTLS enforcement through deny rules in AuthorizationPolicy.",
+        "Correct. PeerAuthentication is the Istio resource that configures workload-to-workload (peer) authentication. Setting mtls.mode to STRICT in a namespace-scoped PeerAuthentication enforces that all traffic in that namespace must use mTLS, rejecting any plaintext connections.",
+        "Incorrect. RequestAuthentication handles end-user authentication via JWT tokens, not peer-to-peer mTLS. mTLS for service-to-service communication is governed by PeerAuthentication, not RequestAuthentication.",
+        "Incorrect. DestinationRule's tls.mode configures the client-side TLS behavior (how the sidecar initiates TLS connections to a destination). It does not enforce that incoming traffic must be mTLS. Enforcement of mTLS on the receiving side requires PeerAuthentication."
+      ],
+      "overall_explanation": "Istio uses PeerAuthentication to control mTLS enforcement at the mesh, namespace, or workload level. STRICT mode rejects plaintext traffic; PERMISSIVE accepts both mTLS and plaintext (useful during migration). DestinationRule's tls.mode is the client-side complement -- it tells the sidecar HOW to connect, while PeerAuthentication tells the sidecar WHAT to accept. AuthorizationPolicy and RequestAuthentication serve different purposes (access control and JWT validation, respectively).",
+      "references": [
+        "https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/",
+        "https://istio.io/latest/docs/reference/config/security/peer_authentication/",
+        "https://istio.io/latest/docs/concepts/security/#mutual-tls-authentication"
+      ],
+      "misconceptionTargeted": "mTLS enforcement resource confusion between PeerAuthentication, DestinationRule, and AuthorizationPolicy"
+    },
+    {
+      "id": "ICA-008",
+      "domain": "Advanced Scenarios",
+      "subtopic": "Observability integration (Prometheus, Jaeger, Kiali)",
+      "style": "scenario_based_style",
+      "format": "fill_blank",
+      "difficulty": "foundational",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": null,
+          "styleConformance": 4,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null
+      },
+      "question": "Istio's sidecar proxies (Envoy) automatically emit metrics, logs, and trace spans. The dashboard tool _____ validates Istio resource configurations and displays misconfigurations, while also providing a service mesh topology view with real-time traffic flow and health status.",
+      "answer": "Kiali",
+      "acceptableAnswers": ["Kiali", "kiali", "Kiali dashboard"],
+      "explanation": "Kiali is the observability console designed specifically for Istio service meshes. It visualizes the mesh topology, displays real-time traffic flow between services, shows health indicators, and validates Istio configuration for errors. Prometheus collects and stores metrics, Jaeger provides distributed tracing, and Grafana provides metric dashboards -- but Kiali is the tool purpose-built for Istio mesh visualization and configuration validation.",
+      "references": [],
+      "misconceptionTargeted": "Confusion between observability tools in the Istio ecosystem (Kiali vs Grafana vs Jaeger)"
+    },
+    {
+      "id": "ICA-009",
+      "domain": "Istio Installation, Upgrade & Configuration",
+      "subtopic": "Installation via Helm and Istioctl",
+      "style": "scenario_based_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 4,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 4,
+          "ambiguityCheck": 4
+        },
+        "issues": [
+          "Minor ambiguity: the question does not mention whether this is a standard or revision-based install. For revision-based installs, 'istio-injection=enabled' alone may not work — 'istio.io/rev=<tag>' is required. The explanation mentions this but the correct answer does not address it."
+        ],
+        "suggestedFix": null,
+        "comments": "Difficulty downgraded to intermediate per reviewer feedback"
+      },
+      "question": "A platform team is deploying Istio to a production Kubernetes cluster. They want automatic sidecar injection for all workloads in the 'backend' namespace without modifying individual Deployment manifests. A junior engineer suggests that sidecar injection is fully automatic once Istio is installed and no additional configuration is needed. What is the correct approach to enable automatic sidecar injection for the 'backend' namespace?",
+      "options": [
+        "No action needed. Once Istio is installed, the mutating webhook automatically injects sidecars into all Pods across all namespaces by default.",
+        "Add the label 'istio-injection=enabled' to the 'backend' namespace. Istio's mutating admission webhook uses this label to determine which namespaces receive automatic sidecar injection.",
+        "Create an AuthorizationPolicy in the 'backend' namespace with a rule that enables sidecar injection for all workloads matching the namespace selector.",
+        "Add the annotation 'sidecar.istio.io/inject=true' to the Istio control plane Deployment in istio-system, which propagates injection to all namespaces."
+      ],
+      "correct": 2,
+      "explanations": [
+        "Incorrect. Istio does NOT inject sidecars into all namespaces by default. The mutating webhook only targets namespaces (or pods) that are explicitly labeled. This is a common misconception -- without the namespace label, no injection occurs even though the webhook is installed.",
+        "Correct. Automatic sidecar injection requires the namespace to be labeled with 'istio-injection=enabled' (or 'istio.io/rev=<tag>' for revision-based installs). The Istio sidecar injector webhook watches for this label and only mutates Pods in labeled namespaces. Individual Pods can opt out with the 'sidecar.istio.io/inject=false' annotation.",
+        "Incorrect. AuthorizationPolicy controls access authorization (allow/deny/custom actions) for workloads. It has no role in sidecar injection configuration. Injection is controlled by namespace labels and the mutating webhook.",
+        "Incorrect. Annotations on the Istio control plane Deployment do not propagate injection behavior to other namespaces. Sidecar injection is controlled per-namespace (via labels) or per-pod (via annotations), not from the control plane Deployment."
+      ],
+      "overall_explanation": "Istio sidecar injection is opt-in, not automatic. The mutating admission webhook (istio-sidecar-injector) is installed with Istio but only injects sidecars when triggered by: (1) namespace-level label 'istio-injection=enabled' or 'istio.io/rev=<revision>', or (2) pod-level annotation 'sidecar.istio.io/inject=true'. For revision-based canary upgrades, the rev label allows different namespaces to use different Istio control plane versions. This explicit opt-in design prevents unintended sidecar injection in system namespaces like kube-system.",
+      "references": [
+        "https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/",
+        "https://istio.io/latest/docs/setup/install/"
+      ],
+      "misconceptionTargeted": "Sidecar injection이 자동이라 설정 불필요"
+    },
+    {
+      "id": "ICA-010",
+      "domain": "Securing Workloads",
+      "subtopic": "AuthorizationPolicy",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Technically flawless. The YAML uses correct security.istio.io/v1 apiVersion. The SPIFFE principal format 'cluster.local/ns/web/sa/frontend-sa' is correct. Option B (PeerAuthentication with fabricated 'authorization' field) is an excellent distractor targeting the resource confusion misconception. Option C (DENY action reversal) catches those who confuse ALLOW vs DENY semantics. Option D (missing service account and method restriction) tests fine-grained access control understanding. The implicit deny-by-default behavior when an ALLOW policy exists is a genuinely advanced concept. All four YAML options are syntactically plausible. No ambiguity."
+      },
+      "question": "Your security team requires that only the 'frontend' service (running in the 'web' namespace with service account 'frontend-sa') can access the 'orders' service on the '/api/orders' path using GET and POST methods. All other traffic to 'orders' must be denied. Which configuration correctly implements this requirement?",
+      "options": [
+        "apiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: orders-access\n  namespace: backend\nspec:\n  selector:\n    matchLabels:\n      app: orders\n  action: ALLOW\n  rules:\n  - from:\n    - source:\n        principals: [\"cluster.local/ns/web/sa/frontend-sa\"]\n    to:\n    - operation:\n        paths: [\"/api/orders\"]\n        methods: [\"GET\", \"POST\"]",
+        "apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: orders-access\n  namespace: backend\nspec:\n  selector:\n    matchLabels:\n      app: orders\n  mtls:\n    mode: STRICT\n  authorization:\n    allowFrom:\n      principals: [\"cluster.local/ns/web/sa/frontend-sa\"]\n    allowPaths: [\"/api/orders\"]",
+        "apiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: orders-access\n  namespace: backend\nspec:\n  selector:\n    matchLabels:\n      app: orders\n  action: DENY\n  rules:\n  - from:\n    - source:\n        principals: [\"cluster.local/ns/web/sa/frontend-sa\"]\n    to:\n    - operation:\n        paths: [\"/api/orders\"]\n        methods: [\"GET\", \"POST\"]",
+        "apiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: orders-access\n  namespace: backend\nspec:\n  selector:\n    matchLabels:\n      app: orders\n  action: ALLOW\n  rules:\n  - from:\n    - source:\n        namespaces: [\"web\"]\n    to:\n    - operation:\n        paths: [\"/api/orders\"]"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This AuthorizationPolicy uses action ALLOW with a workload selector targeting the 'orders' app. The rule specifies the exact source principal (service account identity from mTLS), target path, and allowed HTTP methods. When an ALLOW policy exists, Istio implicitly denies all traffic that does not match any ALLOW rule (deny-by-default behavior when at least one ALLOW policy is present).",
+        "Incorrect. PeerAuthentication controls mTLS enforcement (STRICT/PERMISSIVE/DISABLE), not access authorization. There is no 'authorization' field in PeerAuthentication. Access control based on source identity, paths, and methods is the responsibility of AuthorizationPolicy.",
+        "Incorrect. This uses action DENY, which means it would DENY requests from frontend-sa to /api/orders -- the exact opposite of the requirement. DENY action blocks matching traffic; ALLOW action permits matching traffic. The requirement is to allow this specific traffic and deny everything else.",
+        "Incorrect. While this is a valid AuthorizationPolicy structure, it only checks the source namespace ('web') without verifying the specific service account, and it does not restrict HTTP methods to GET and POST. Any service account in the 'web' namespace could access /api/orders with any HTTP method, which is less restrictive than required."
+      ],
+      "overall_explanation": "AuthorizationPolicy is Istio's resource for L7 access control. Key behaviors: (1) With no policies, all traffic is allowed. (2) When at least one ALLOW policy targets a workload, only traffic matching an ALLOW rule is permitted (implicit deny-by-default). (3) DENY policies are evaluated before ALLOW policies. (4) Source principals use the SPIFFE identity format from mTLS certificates: 'cluster.local/ns/<namespace>/sa/<service-account>'. This is distinct from PeerAuthentication (which enforces mTLS itself) and RequestAuthentication (which validates JWT tokens).",
+      "references": [
+        "https://istio.io/latest/docs/reference/config/security/authorization-policy/",
+        "https://istio.io/latest/docs/tasks/security/authorization/authz-http/",
+        "https://istio.io/latest/docs/concepts/security/#authorization"
+      ],
+      "misconceptionTargeted": "AuthorizationPolicy로 mTLS를 강제할 수 있다"
+    },
+    {
+      "id": "ICA-011",
+      "domain": "Traffic Management",
+      "subtopic": "Request timeouts and retries",
+      "style": "yaml_config_style",
+      "format": "mcq",
+      "difficulty": "advanced",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 5,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [],
+        "suggestedFix": null,
+        "comments": "Excellent advanced yaml_config_style question. All four YAML options use the correct networking.istio.io/v1 apiVersion. The correct answer properly coordinates timeout (10s), perTryTimeout (2s), attempts (3), and retryOn conditions. Option B targets the VirtualService-vs-DestinationRule confusion for retry config. Option C swaps timeout and perTryTimeout — a subtle and realistic mistake. Option D omits the overall timeout and inflates perTryTimeout. The question genuinely tests advanced understanding of how timeout, perTryTimeout, and attempts interact. The hint in the question stem about perTryTimeout vs top-level timeout is appropriate for reducing ambiguity without giving away the answer. No ambiguity in the correct answer."
+      },
+      "question": "A payments service experiences intermittent 503 errors from its upstream 'ledger' service. The team wants to configure Istio to: (1) retry failed requests up to 3 times, (2) set a 2-second timeout per retry attempt, (3) set an overall request timeout of 10 seconds, and (4) only retry on 5xx errors and connection failures. An engineer proposes the following configuration. Which option is correct?\n\nContext: The retries.perTryTimeout field controls the timeout for each individual retry attempt, while the top-level timeout controls the overall request deadline including all retries.",
+      "options": [
+        "apiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: ledger\nspec:\n  hosts:\n  - ledger\n  http:\n  - timeout: 10s\n    retries:\n      attempts: 3\n      perTryTimeout: 2s\n      retryOn: 5xx,connect-failure\n    route:\n    - destination:\n        host: ledger",
+        "apiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: ledger\nspec:\n  host: ledger\n  trafficPolicy:\n    connectionPool:\n      http:\n        retries: 3\n        retryTimeout: 2s\n    outlierDetection:\n      consecutive5xxErrors: 3\n      interval: 10s",
+        "apiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: ledger\nspec:\n  hosts:\n  - ledger\n  http:\n  - timeout: 2s\n    retries:\n      attempts: 3\n      retryOn: 5xx,connect-failure\n    route:\n    - destination:\n        host: ledger",
+        "apiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: ledger\nspec:\n  hosts:\n  - ledger\n  http:\n  - retries:\n      attempts: 3\n      perTryTimeout: 10s\n      retryOn: 5xx,connect-failure\n    route:\n    - destination:\n        host: ledger"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This VirtualService correctly configures: (1) timeout: 10s as the overall request deadline, (2) retries.attempts: 3 for up to 3 retries, (3) retries.perTryTimeout: 2s for the per-attempt timeout, (4) retries.retryOn: '5xx,connect-failure' to retry only on server errors and connection failures. The overall timeout (10s) accommodates the worst case of initial attempt + 3 retries at 2s each (8s total).",
+        "Incorrect. DestinationRule's connectionPool controls connection limits (maxConnections, http1MaxPendingRequests, etc.), not retry logic. The fields 'retries' and 'retryTimeout' do not exist under connectionPool. outlierDetection handles circuit breaking (ejecting unhealthy hosts), which is related but different from per-request retries. Retry configuration belongs in VirtualService.",
+        "Incorrect. The timeout is set to 2s as the overall deadline, but there is no perTryTimeout specified. With a 2s overall timeout and 3 retry attempts, the total time budget for all attempts (initial + retries) is only 2 seconds, which is far too short. The requirement specifies 2s per attempt and 10s overall.",
+        "Incorrect. While this uses perTryTimeout, it is set to 10s per attempt (the requirement is 2s per attempt). There is no top-level timeout field, so the overall deadline defaults to 0 (no timeout). Without an overall timeout, if all retry attempts use their full 10s perTryTimeout, the total could be up to 40 seconds -- far exceeding the 10s overall requirement."
+      ],
+      "overall_explanation": "Retry and timeout configuration in Istio VirtualService involves careful coordination between three fields: (1) timeout -- the overall request deadline including all retries, (2) retries.perTryTimeout -- timeout for each individual attempt, (3) retries.attempts -- maximum number of retries. The overall timeout must be large enough to accommodate multiple retries. retryOn accepts Envoy retry condition strings like '5xx', 'connect-failure', 'retriable-4xx', 'reset', etc. These fields are VirtualService concerns; DestinationRule handles circuit breaking (outlierDetection) and connection pooling, not request-level retries.",
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/virtual-service/#HTTPRetry",
+        "https://istio.io/latest/docs/concepts/traffic-management/#retries",
+        "https://istio.io/latest/docs/reference/config/networking/virtual-service/#HTTPRoute"
+      ],
+      "misconceptionTargeted": "timeout과 retry가 같은 리소스에 있어야 함"
+    },
+    {
+      "id": "ICA-012",
+      "domain": "Istio Installation, Upgrade & Configuration",
+      "subtopic": "Configuration customization",
+      "style": "terminology_reversal_style",
+      "format": "mcq",
+      "difficulty": "intermediate",
+      "status": "pass",
+      "reviewNotes": {
+        "verdict": "PASS",
+        "scores": {
+          "technicalAccuracy": 5,
+          "distractorPlausibility": 4,
+          "styleConformance": 5,
+          "difficultyAppropriateness": 5,
+          "ambiguityCheck": 5
+        },
+        "issues": [
+          "Minor: Option D ('fully equivalent aliases, purely cosmetic') is somewhat weak as a distractor — most practitioners would immediately dismiss it. Consider strengthening it with a more nuanced claim."
+        ],
+        "suggestedFix": null,
+        "comments": "Good terminology_reversal_style question testing API version maturity knowledge. Each option represents a different claim about version relationships. Technically accurate — networking.istio.io/v1 has been the recommended version since Istio 1.22. The question correctly addresses a real-world upgrade scenario. Option B (recommending v1alpha3) and Option D (versions are aliases) are the weaker distractors, but still plausible enough for intermediate difficulty. No ambiguity in the correct answer. Important note: this question also serves as a reminder that ICA-006's review notes flagged v1beta1 usage — this question nicely reinforces the v1 migration message."
+      },
+      "question": "During an Istio upgrade, a team notices that their existing VirtualService and DestinationRule resources use 'apiVersion: networking.istio.io/v1beta1'. A team member claims that v1beta1 is the current recommended API version and no changes are needed. Which statement about Istio API versions is correct?",
+      "options": [
+        "v1beta1 is the current recommended API version. Resources using v1beta1 should not be changed as v1 is still experimental and not yet stable.",
+        "v1alpha3 is the recommended API version for production. Both v1beta1 and v1 are newer but not yet considered stable for networking resources.",
+        "networking.istio.io/v1 is the recommended API version since Istio 1.22. While v1beta1 resources continue to work (backward compatible), new resources should use v1 and existing ones should be migrated.",
+        "All three versions (v1alpha3, v1beta1, v1) are fully equivalent aliases. The version string has no functional impact and is purely cosmetic."
+      ],
+      "correct": 3,
+      "explanations": [
+        "Incorrect. v1beta1 is no longer the recommended version. Since Istio 1.22, networking.istio.io/v1 has been promoted as the stable, recommended API version. While v1beta1 continues to work for backward compatibility, it is considered legacy and new resources should use v1.",
+        "Incorrect. v1alpha3 is the oldest of the three versions and is not recommended for any environment. It is a legacy version that predates both v1beta1 and v1. Recommending v1alpha3 would be moving backward in the API maturity lifecycle.",
+        "Correct. Istio follows the Kubernetes API versioning convention: alpha (experimental) -> beta (pre-release) -> v1 (stable). Since Istio 1.22, networking.istio.io/v1 is the stable GA API for networking resources (VirtualService, DestinationRule, Gateway, ServiceEntry, etc.). v1beta1 resources are backward compatible and still accepted, but new resources should use v1.",
+        "Incorrect. While the resources are largely compatible across versions, the versions represent different maturity stages in the API lifecycle. v1 signals stability and is the version that will receive long-term support. Using older versions may result in deprecation warnings and eventual removal in future Istio releases."
+      ],
+      "overall_explanation": "Istio API versioning follows the Kubernetes maturity model: v1alpha3 (early, unstable) -> v1beta1 (pre-release, mostly stable) -> v1 (GA, stable). Since Istio 1.22, networking.istio.io/v1 is the recommended version for all networking resources. Key points: (1) v1beta1 resources continue to work due to backward compatibility, (2) new resources should always use v1, (3) during upgrades, migrating existing v1beta1 resources to v1 is recommended but not immediately required, (4) v1alpha3 is legacy and should be avoided entirely.",
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/",
+        "https://istio.io/latest/news/releases/1.22.x/",
+        "https://istio.io/latest/docs/setup/upgrade/"
+      ],
+      "misconceptionTargeted": "v1beta1이 현재 권장 API 버전"
+    }
+  ]
+}
