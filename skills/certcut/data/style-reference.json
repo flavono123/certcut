@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "description": "Style reference for CNCF exam question generation. These examples demonstrate QUESTION FORMATS and STRUCTURES that apply across all exams, not exam-specific content.",
+  "style_categories": [
+    "yaml_config_style",
+    "terminology_reversal_style",
+    "scenario_based_style"
+  ],
+  "examples": [
+    {
+      "_style_tag": "yaml_config_style",
+      "_description": "Question provides scenario, answer options are YAML specs, config values, or CLI flags",
+      "question": "You need to configure a resource to enable automatic retry on connection failures with a maximum of 3 attempts and exponential backoff. Which configuration snippet correctly implements this requirement?",
+      "options": [
+        "retry:\n  enabled: true\n  maxAttempts: 3\n  backoff: exponential",
+        "retry:\n  autoRetry: false\n  attempts: 3\n  strategy: linear",
+        "connectionRetry:\n  max: 3\n  type: exponential\n  autoEnable: true",
+        "retryPolicy:\n  attempts: 3\n  backoff: fixed\n  enabled: true"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. This configuration properly enables retry functionality with the required maximum attempts and exponential backoff strategy using standard field names.",
+        "Incorrect. The 'autoRetry: false' contradicts the requirement to enable retries, and 'linear' is not exponential backoff.",
+        "Incorrect. While this attempts to configure retries, the field names ('connectionRetry', 'max', 'type', 'autoEnable') do not follow the standard specification syntax.",
+        "Incorrect. The backoff strategy is set to 'fixed' instead of 'exponential', which does not meet the requirement."
+      ],
+      "overall_explanation": "Configuration-based questions test your ability to translate requirements into correct syntax. Pay attention to: (1) exact field names as defined in specifications, (2) boolean values matching requirements, (3) enum values (e.g., 'exponential' vs 'linear' vs 'fixed'). Always verify that all parts of the requirement are met - in this case, enabled=true, maxAttempts=3, AND backoff=exponential.",
+      "domain": "STYLE: YAML/Config Specification"
+    },
+    {
+      "_style_tag": "terminology_reversal_style",
+      "_description": "Answer options use reversed/combined terminology to create confusion (e.g., 'declarative pull' vs 'imperative push')",
+      "question": "Which combination correctly describes how a GitOps reconciliation agent operates?",
+      "options": [
+        "Declarative pull with continuous reconciliation",
+        "Imperative pull with periodic reconciliation",
+        "Declarative push with continuous reconciliation",
+        "Imperative push with periodic reconciliation"
+      ],
+      "correct": 1,
+      "explanations": [
+        "Correct. GitOps agents use declarative configurations (desired state) and pull changes from the source repository, continuously reconciling actual state to match desired state.",
+        "Incorrect. While 'pull' is correct, 'imperative' contradicts GitOps principles. GitOps is inherently declarative (defining 'what' the state should be, not 'how' to achieve it).",
+        "Incorrect. GitOps uses 'pull' model, not 'push'. Agents pull from Git repository rather than having changes pushed to the cluster.",
+        "Incorrect. This combines two incorrect terms: 'imperative' (should be declarative) and 'push' (should be pull). Additionally, reconciliation in GitOps is continuous, not periodic."
+      ],
+      "overall_explanation": "Terminology-based questions require precise understanding of contrasting concepts. In this pattern, two dimensions are combined: (1) declarative vs imperative, and (2) pull vs push. To avoid confusion: Declarative = defining desired state; Imperative = defining step-by-step commands. Pull = agent fetches changes; Push = changes sent to agent. GitOps specifically uses 'declarative pull' because agents continuously pull desired state from Git and reconcile.",
+      "domain": "STYLE: Terminology Combination"
+    },
+    {
+      "_style_tag": "scenario_based_style",
+      "_description": "Multi-sentence scenario describing a problem, followed by resource/approach selection",
+      "question": "A platform team manages 50 microservices across multiple clusters. They need to enforce a policy requiring all container images to be pulled from approved registries only. The policy must block deployments using unapproved registries, provide clear error messages to developers, and be maintainable through version control. Which approach best satisfies these requirements?",
+      "options": [
+        "Write a validation webhook in Go that checks image registry domains and deploy it as a cluster service",
+        "Create a declarative policy as code that validates image registry fields with deny semantics and store it in Git",
+        "Configure image pull secrets for each namespace pointing to approved registries",
+        "Implement a CI pipeline check that scans Dockerfile FROM directives before build"
+      ],
+      "correct": 2,
+      "explanations": [
+        "While this works, writing custom webhooks requires development, deployment, and maintenance overhead. It's not as maintainable as declarative policy-as-code solutions.",
+        "Correct. Declarative policy-as-code (e.g., OPA, Kyverno) meets all requirements: blocks at admission time, provides clear deny messages, is version-controlled in Git, and doesn't require custom code maintenance.",
+        "Incorrect. Image pull secrets control authentication for pulling images, but do not validate or enforce which registries are allowed. Developers can still specify any registry in their manifests.",
+        "Incorrect. CI pipeline checks run before deployment but don't enforce policies at the cluster admission level. Developers could bypass CI or deploy manually, and the policy isn't enforced where the requirement specifies (cluster-level blocking)."
+      ],
+      "overall_explanation": "Scenario questions test your ability to select appropriate solutions given multiple requirements. Effective strategy: (1) list all requirements explicitly (block deployments, clear errors, version control), (2) eliminate options that fail ANY requirement, (3) compare remaining options on implementation complexity and maintainability. In cloud-native contexts, prefer declarative, Git-managed solutions over imperative custom code when available.",
+      "domain": "STYLE: Multi-Requirement Scenario"
+    }
+  ]
+}

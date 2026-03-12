@@ -1,0 +1,406 @@
+{
+  "version": "1.0.0",
+  "description": "CNCF exam metadata for certcut. Source: evolving-gorilla/data/exam-metadata.json",
+  "exams": {
+    "KCA": {
+      "full_name": "Kyverno Certified Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": ["https://kyverno.io/docs/"],
+      "domains": [
+        {
+          "name": "Fundamentals of Kyverno",
+          "weight": 0.18,
+          "subtopics": ["Policies, rules, and YAML manifests", "Admission controllers in Kubernetes", "Kyverno architecture and components"]
+        },
+        {
+          "name": "Installation, Configuration, and Upgrades",
+          "weight": 0.18,
+          "subtopics": ["Helm-based installation", "Kyverno Custom Resource Definitions (CRDs)", "Controller configuration with flags", "Configuring RBAC, roles, and permissions", "High Availability setup"]
+        },
+        {
+          "name": "Kyverno CLI",
+          "weight": 0.12,
+          "subtopics": ["CLI commands: apply, test, jp", "Testing policies locally", "Policy validation automation"]
+        },
+        {
+          "name": "Applying Policies",
+          "weight": 0.10,
+          "subtopics": ["Resource selection and targeting", "Mutation rules implementation", "Policy troubleshooting", "Policy enforcement patterns"]
+        },
+        {
+          "name": "Writing Policies",
+          "weight": 0.32,
+          "subtopics": ["Validation policies", "Mutation policies", "Generation policies", "Compliance policy patterns", "Policy best practices"]
+        },
+        {
+          "name": "Policy Management",
+          "weight": 0.10,
+          "subtopics": ["Policy lifecycle management", "Automated policy enforcement", "Compliance audits", "Policy versioning and updates"]
+        }
+      ]
+    },
+    "KCNA": {
+      "full_name": "Kubernetes and Cloud Native Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": ["https://kubernetes.io/docs/"],
+      "domains": [
+        {
+          "name": "Kubernetes Fundamentals",
+          "weight": 0.46,
+          "subtopics": ["Pods, Deployments, Services", "kubectl command-line basics", "Kubernetes architecture (control plane, nodes)", "Container concepts", "Kubernetes objects and resources"]
+        },
+        {
+          "name": "Container Orchestration",
+          "weight": 0.22,
+          "subtopics": ["Scheduling and scaling", "Resource management (CPU, memory)", "Pod lifecycle and management", "ReplicaSets and StatefulSets"]
+        },
+        {
+          "name": "Cloud Native Architecture",
+          "weight": 0.16,
+          "subtopics": ["Microservices architecture", "12-factor app methodology", "Serverless patterns", "Cloud native design principles"]
+        },
+        {
+          "name": "Cloud Native Observability",
+          "weight": 0.08,
+          "subtopics": ["Logs, metrics, and traces", "Prometheus fundamentals", "Monitoring best practices", "Debugging containerized applications"]
+        },
+        {
+          "name": "Cloud Native Application Delivery",
+          "weight": 0.08,
+          "subtopics": ["CI/CD fundamentals", "GitOps principles", "Helm package manager basics", "Application deployment strategies"]
+        }
+      ]
+    },
+    "PCA": {
+      "full_name": "Prometheus Certified Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": ["https://prometheus.io/docs/"],
+      "domains": [
+        {
+          "name": "Observability Concepts",
+          "weight": 0.18,
+          "subtopics": ["Logs and events", "Metrics vs traces", "Observability vs monitoring", "Time-series data concepts"]
+        },
+        {
+          "name": "Prometheus Fundamentals",
+          "weight": 0.20,
+          "subtopics": ["Prometheus architecture and components", "Data storage and retention", "Metric data format", "Metric labels and label matching", "Prometheus limitations"]
+        },
+        {
+          "name": "PromQL",
+          "weight": 0.28,
+          "subtopics": ["Query syntax and selectors", "Functions and operators", "Aggregation operations", "Rate and increase functions", "Range vectors vs instant vectors"]
+        },
+        {
+          "name": "Instrumentation and Exporters",
+          "weight": 0.16,
+          "subtopics": ["Client libraries for instrumentation", "Exporters (Node Exporter, etc.)", "Custom metric exposition", "Push vs pull models"]
+        },
+        {
+          "name": "Alerting & Dashboarding",
+          "weight": 0.18,
+          "subtopics": ["Alert Manager configuration", "Alert rules and expressions", "Notification channels", "Grafana integration", "Dashboard design best practices"]
+        }
+      ]
+    },
+    "CCA": {
+      "full_name": "Cilium Certified Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": ["https://docs.cilium.io/"],
+      "domains": [
+        {
+          "name": "Architecture",
+          "weight": 0.20,
+          "subtopics": ["Role of Cilium in Kubernetes Environments", "Cilium Architecture", "IP Address Management (IPAM) with Cilium", "Cilium Component Roles", "Datapath Models"]
+        },
+        {
+          "name": "Network Policy",
+          "weight": 0.18,
+          "subtopics": ["Cilium Network Policies and Intent", "Identity-based Network Security Model", "Policy Enforcement Modes", "Policy Rule Structure", "Kubernetes vs Cilium Network Policies"]
+        },
+        {
+          "name": "Service Mesh",
+          "weight": 0.16,
+          "subtopics": ["Ingress or Gateway API for Ingress Routing", "Service Mesh Use Cases", "Benefits of Gateway API over Ingress", "Encrypting Traffic in Transit with Cilium", "Sidecar-based vs Sidecarless Architectures"]
+        },
+        {
+          "name": "Network Observability",
+          "weight": 0.10,
+          "subtopics": ["Observability Capabilities of Hubble", "Enabling Layer 7 Protocol Visibility", "Hubble CLI and Hubble UI"]
+        },
+        {
+          "name": "Installation and Configuration",
+          "weight": 0.10,
+          "subtopics": ["Cilium CLI to Query and Modify Configuration", "Using Cilium CLI to Install, Run Connectivity Tests, and Monitor Status"]
+        },
+        {
+          "name": "Cluster Mesh",
+          "weight": 0.10,
+          "subtopics": ["Benefits of Cluster Mesh for Multi-cluster Connectivity", "Service Discovery and Load Balancing Across Clusters"]
+        },
+        {
+          "name": "eBPF",
+          "weight": 0.10,
+          "subtopics": ["Role of eBPF in Cilium", "eBPF Key Benefits", "eBPF-based vs IPtables-based Platforms"]
+        },
+        {
+          "name": "BGP and External Networking",
+          "weight": 0.06,
+          "subtopics": ["Egress Connectivity Requirements", "Options to Connect Cilium-managed Clusters with External Networks"]
+        }
+      ]
+    },
+    "ICA": {
+      "full_name": "Istio Certified Associate",
+      "total_questions": 60,
+      "duration_minutes": 120,
+      "passing_score": 0.75,
+      "cost_usd": 250,
+      "documentation": ["https://istio.io/latest/docs/"],
+      "domains": [
+        {
+          "name": "Istio Installation, Upgrade & Configuration",
+          "weight": 0.07,
+          "subtopics": ["Installation via Helm and Istioctl", "Installation profiles", "Configuration customization", "Upgrade strategies"]
+        },
+        {
+          "name": "Traffic Management",
+          "weight": 0.40,
+          "subtopics": ["VirtualService configuration", "DestinationRule policies", "Gateway for ingress/egress", "Traffic routing and splitting", "Load balancing strategies", "Request timeouts and retries"]
+        },
+        {
+          "name": "Resilience and Fault Injection",
+          "weight": 0.20,
+          "subtopics": ["Circuit breakers", "Retry policies", "Timeout configuration", "Fault injection for testing", "Outlier detection"]
+        },
+        {
+          "name": "Securing Workloads",
+          "weight": 0.20,
+          "subtopics": ["Mutual TLS (mTLS) configuration", "AuthorizationPolicy", "PeerAuthentication", "RequestAuthentication", "JWT validation"]
+        },
+        {
+          "name": "Advanced Scenarios",
+          "weight": 0.13,
+          "subtopics": ["Multi-cluster setup", "Observability integration (Prometheus, Jaeger, Kiali)", "Debugging and troubleshooting", "Performance optimization"]
+        }
+      ]
+    },
+    "OTCA": {
+      "full_name": "OpenTelemetry Certified Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": 0.75,
+      "cost_usd": 250,
+      "documentation": ["https://opentelemetry.io/docs/"],
+      "domains": [
+        {
+          "name": "Fundamentals of Observability",
+          "weight": 0.18,
+          "subtopics": ["Telemetry signals (traces, metrics, logs)", "Distributed tracing concepts", "Spans and trace context", "Log correlation strategies", "Metrics types and semantics", "Integration with Prometheus, Jaeger, Grafana"]
+        },
+        {
+          "name": "The OpenTelemetry API and SDK",
+          "weight": 0.46,
+          "subtopics": ["Manual instrumentation", "Semantic conventions", "Context propagation", "Exporters configuration", "Processors and batching", "Sampling strategies", "Language-specific SDKs"]
+        },
+        {
+          "name": "The OpenTelemetry Collector",
+          "weight": 0.26,
+          "subtopics": ["Collector architecture", "Pipelines (receivers, processors, exporters)", "Configuration YAML syntax", "Scaling and deployment patterns", "Receiver types (OTLP, Prometheus, etc.)", "Processor types (batch, attributes, etc.)", "Exporter types (backends)"]
+        },
+        {
+          "name": "Maintaining and Debugging Observability Pipelines",
+          "weight": 0.10,
+          "subtopics": ["Troubleshooting data loss", "Pipeline performance optimization", "Monitoring collector health", "Debugging instrumentation issues"]
+        }
+      ]
+    },
+    "KCSA": {
+      "full_name": "Kubernetes and Cloud Native Security Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": 0.75,
+      "cost_usd": 250,
+      "documentation": ["https://kubernetes.io/docs/"],
+      "domains": [
+        {
+          "name": "Overview of Cloud Native Security",
+          "weight": 0.14,
+          "subtopics": ["4Cs of Cloud Native Security", "Cloud provider and infrastructure security", "Security controls and frameworks", "Isolation techniques", "Artifact repository and image security", "Workload and application code security"]
+        },
+        {
+          "name": "Kubernetes Cluster Component Security",
+          "weight": 0.22,
+          "subtopics": ["API Server security", "Controller Manager and Scheduler", "Kubelet hardening", "Container Runtime security", "KubeProxy configuration", "Pod security", "Etcd encryption", "Container networking security", "Client security (kubectl)", "Storage security"]
+        },
+        {
+          "name": "Kubernetes Security Fundamentals",
+          "weight": 0.22,
+          "subtopics": ["Pod Security Standards", "Pod Security Admissions", "Authentication mechanisms", "Authorization (RBAC)", "Secrets management", "Isolation and segmentation", "Audit logging", "Network Policy"]
+        },
+        {
+          "name": "Kubernetes Threat Model",
+          "weight": 0.16,
+          "subtopics": ["Trust boundaries and data flow", "Persistence attacks", "Denial of Service (DoS)", "Malicious code execution", "Compromised applications in containers", "Attacker on the network", "Access to sensitive data", "Privilege escalation"]
+        },
+        {
+          "name": "Platform Security",
+          "weight": 0.16,
+          "subtopics": ["Supply chain security", "Image repository security", "Observability for security", "Service mesh security", "PKI and certificate management", "Connectivity security", "Admission control"]
+        },
+        {
+          "name": "Compliance and Security Frameworks",
+          "weight": 0.10,
+          "subtopics": ["Security compliance requirements", "Industry frameworks (CIS, NIST)", "Security auditing", "Compliance automation"]
+        }
+      ]
+    },
+    "CBA": {
+      "full_name": "Certified Backstage Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": 0.75,
+      "cost_usd": 250,
+      "documentation": ["https://backstage.io/docs/overview/what-is-backstage"],
+      "domains": [
+        {
+          "name": "Backstage Development Workflow",
+          "weight": 0.24,
+          "subtopics": ["Build and run Backstage projects locally", "Understand local development workflows", "Compile a Backstage project with TypeScript", "Download and install dependencies with NPM/Yarn", "Use Docker to build a container image"]
+        },
+        {
+          "name": "Backstage Infrastructure",
+          "weight": 0.22,
+          "subtopics": ["Understand the Backstage framework", "Configure Backstage", "Deploy Backstage to production", "Understand Backstage client-server architecture"]
+        },
+        {
+          "name": "Backstage Catalog",
+          "weight": 0.22,
+          "subtopics": ["Understand how/why to use Backstage Catalog", "Populate Backstage Catalog", "Using annotations", "Working with manually registered entity locations", "Troubleshooting entity ingestion", "Working with automated ingestion"]
+        },
+        {
+          "name": "Customizing Backstage",
+          "weight": 0.32,
+          "subtopics": ["Frontend versus backend plugins", "Customizing Backstage plugins", "Make changes to React code in Backstage App", "Using Material UI components"]
+        }
+      ]
+    },
+    "CGOA": {
+      "full_name": "Certified GitOps Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": 0.75,
+      "cost_usd": 250,
+      "documentation": [],
+      "domains": [
+        {
+          "name": "GitOps Terminology",
+          "weight": 0.20,
+          "subtopics": ["Continuous (deployment, reconciliation)", "Declarative description", "Desired state", "State drift", "State reconciliation", "GitOps managed software system", "State store (Git repository)", "Feedback loop", "Rollback"]
+        },
+        {
+          "name": "GitOps Principles",
+          "weight": 0.30,
+          "subtopics": ["Declarative (infrastructure and apps as code)", "Versioned and Immutable (Git as single source of truth)", "Pulled Automatically (agents auto-pull desired state)", "Continuously Reconciled (drift detection and correction)", "Four GitOps principles in practice"]
+        },
+        {
+          "name": "GitOps Patterns",
+          "weight": 0.20,
+          "subtopics": ["Deployment strategies (blue-green, canary, progressive)", "Progressive delivery patterns", "Event-driven models", "Pull vs Event-driven approaches", "Architecture patterns (in-cluster reconciler)", "Architecture patterns (external reconciler)", "State store management"]
+        },
+        {
+          "name": "Related Practices",
+          "weight": 0.16,
+          "subtopics": ["Configuration as Code", "Infrastructure as Code (IaC)", "DevOps and DevSecOps", "CI vs CD vs GitOps", "Mapping CI/CD to GitOps workflows"]
+        },
+        {
+          "name": "Tooling",
+          "weight": 0.14,
+          "subtopics": ["Manifest format and packaging", "State store systems (Git and alternatives)", "Reconciliation engines (ArgoCD, Flux)", "Interoperability with notification tools", "Observability integration", "Continuous Integration tools"]
+        }
+      ]
+    },
+    "CAPA": {
+      "full_name": "Certified Argo Project Associate",
+      "total_questions": 60,
+      "duration_minutes": 90,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": ["https://argo-cd.readthedocs.io/en/stable/", "https://argo-workflows.readthedocs.io/en/stable/", "https://argoproj.github.io/argo-events/", "https://argo-rollouts.readthedocs.io/en/stable/"],
+      "domains": [
+        {
+          "name": "Argo Workflows",
+          "weight": 0.36,
+          "subtopics": ["Argo Workflow fundamentals", "Generating and consuming artifacts", "Argo Workflow templates", "Argo Workflow spec", "DAG (Directed-Acyclic Graphs)", "Data processing jobs with Argo Workflows"]
+        },
+        {
+          "name": "Argo CD",
+          "weight": 0.34,
+          "subtopics": ["Argo CD fundamentals", "Synchronize applications using Argo CD", "Argo CD Application resource", "Configure Argo CD with Helm and Kustomize", "Common reconciliation patterns", "Multi-tenancy and RBAC"]
+        },
+        {
+          "name": "Argo Rollouts",
+          "weight": 0.18,
+          "subtopics": ["Argo Rollouts fundamentals", "Progressive rollout strategies (blue-green, canary)", "Analysis Template", "AnalysisRun", "Automated rollback"]
+        },
+        {
+          "name": "Argo Events",
+          "weight": 0.12,
+          "subtopics": ["Argo Events fundamentals", "Argo Event components and architecture", "Event sources (webhooks, SQS, Kafka)", "Triggers and sensors", "Event-driven automation"]
+        }
+      ]
+    },
+    "CNPA": {
+      "full_name": "Certified Cloud Native Platform Associate",
+      "total_questions": 60,
+      "duration_minutes": 120,
+      "passing_score": null,
+      "cost_usd": 250,
+      "documentation": [],
+      "domains": [
+        {
+          "name": "Platform Engineering Core Fundamentals",
+          "weight": 0.36,
+          "subtopics": ["Declarative Resource Management", "DevOps Practices in Platform Engineering", "Application Environments and Infrastructure Concepts", "Platform Architecture and Capabilities", "Platform Engineering Goals, Objectives, and Approaches", "Continuous Integration Fundamentals", "Continuous Delivery and GitOps"]
+        },
+        {
+          "name": "Platform Observability, Security, and Conformance",
+          "weight": 0.20,
+          "subtopics": ["Observability Fundamentals: Traces, Metrics, Logs, and Events", "Secure Service Communication", "Policy Engines for Platform Governance", "Kubernetes Security Essentials", "Security in CI/CD Pipelines"]
+        },
+        {
+          "name": "Continuous Delivery & Platform Engineering",
+          "weight": 0.16,
+          "subtopics": ["Continuous Integration Pipelines Overview", "Incident Response in Platform Engineering", "CI/CD Relationship Fundamentals", "GitOps Basics and Workflows", "GitOps for Application Environments"]
+        },
+        {
+          "name": "Platform APIs and Provisioning Infrastructure",
+          "weight": 0.12,
+          "subtopics": ["Kubernetes Reconciliation Loop", "APIs for Self-Service Platforms (CRDs)", "Infrastructure Provisioning with Kubernetes", "Kubernetes Operator Pattern for Integration"]
+        },
+        {
+          "name": "IDPs and Developer Experience",
+          "weight": 0.08,
+          "subtopics": ["Simplified Access to Platform Capabilities", "API-Driven Service Catalogs", "Developer Portals for Platform Adoption", "AI/ML in Platform Automation"]
+        },
+        {
+          "name": "Measuring your Platform",
+          "weight": 0.08,
+          "subtopics": ["Platform Efficiency and Team Productivity", "DORA Metrics for Platform Initiatives"]
+        }
+      ]
+    }
+  }
+}
